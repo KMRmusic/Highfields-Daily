@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Highfields Daily (demo)</title>
+<!--
+  HIGHFIELDS DAILY
+  Two daily puzzles: Timeline (history) and Dictée (MFL).
+  - Self-contained: no external files, fonts or scripts.
+  - Scores and streaks are saved only in the student's own browser (localStorage).
+  - Teachers: add ?day=5 to the address to preview day 5. Previews never save scores.
+  - To change the content, edit the TIMELINE and DICTEE lists in the script below.
+-->
+<style>
+:root {
+  --paper: #F3F5FA;
+  --card: #FFFFFF;
+  --ink: #1D2540;
+  --muted: #59627E;
+  --line: #D6DBE8;
+  --accent: #4E36A3;
+  --accent-ink: #FFFFFF;
+  --hit: #2C8655;
+  --near: #C98F0C;
+  --miss: #858CA2;
+  --tile-ink: #FFFFFF;
+  --radius-lg: 14px;
+  --radius-sm: 8px;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12152A;
+    --card: #1C2142;
+    --ink: #EDEFF8;
+    --muted: #A6ACC6;
+    --line: #2F3663;
+    --accent: #A38CF2;
+    --accent-ink: #12152A;
+    --hit: #39A26A;
+    --near: #DDAA2A;
+    --miss: #4D5475;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12152A; --card: #1C2142; --ink: #EDEFF8; --muted: #A6ACC6; --line: #2F3663;
+  --accent: #A38CF2; --accent-ink: #12152A; --hit: #39A26A; --near: #DDAA2A; --miss: #4D5475;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+main { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:disabled { cursor: default; opacity: .45; }
+
+/* Header */
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+h1 {
+  margin: 0;
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.9rem, 7vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.stamp {
+  flex: none;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 700;
+  font-size: .95rem;
+  transform: rotate(-4deg);
+}
+.demo-tag {
+  display: inline-block; margin: 8px 0 0; padding: 3px 10px; border-radius: 999px;
+  background: var(--ink); color: var(--paper); font-size: .85rem; font-weight: 700;
+}
+.preview {
+  background: var(--near); color: #1D1600; border-radius: var(--radius-sm);
+  padding: 8px 12px; margin: 0 0 16px; font-size: .95rem;
+}
+
+/* Tabs */
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 5px; margin-bottom: 18px; }
+.tabs button { border: 0; background: transparent; border-radius: 10px; padding: 10px; font-weight: 700; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+
+h2 { margin: 0 0 4px; font-size: 1.35rem; }
+.howto { margin: 0 0 16px; color: var(--muted); font-size: .98rem; max-width: 62ch; }
+
+/* Timeline */
+.rail-label { font-size: .9rem; color: var(--muted); font-weight: 700; margin: 0 0 6px 4px; }
+.rail-label.end { margin: 6px 0 0 4px; }
+#tl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: pos; }
+.card {
+  counter-increment: pos;
+  display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; gap: 10px;
+  background: var(--card); border: 2px solid var(--line); border-radius: var(--radius-lg);
+  padding: 10px 10px 10px 12px;
+  transition: background-color .25s, border-color .25s;
+}
+.card::before { content: counter(pos); font-weight: 800; color: var(--muted); text-align: center; }
+.card .ev { font-weight: 600; }
+.card .yr { display: block; font-size: .9rem; font-weight: 700; margin-top: 2px; }
+.card.hit, .card.near, .card.miss { color: var(--tile-ink); border-color: transparent; }
+.card.hit { background: var(--hit); }
+.card.near { background: var(--near); }
+.card.miss { background: var(--miss); }
+.card.hit::before, .card.near::before, .card.miss::before { color: inherit; }
+.card.reveal { border-color: var(--accent); }
+.moves { display: flex; gap: 6px; }
+.moves button {
+  width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--paper); font-size: 1.2rem; font-weight: 700; color: var(--ink);
+}
+
+/* Shared controls */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.primary {
+  border: 0; background: var(--accent); color: var(--accent-ink);
+  border-radius: 12px; padding: 12px 20px; font-weight: 700;
+}
+.secondary {
+  border: 2px solid var(--accent); background: transparent; color: var(--accent);
+  border-radius: 12px; padding: 10px 16px; font-weight: 700;
+}
+.hint { color: var(--muted); font-size: .95rem; }
+.history { display: grid; gap: 4px; margin-top: 14px; }
+.history .hrow { display: flex; gap: 4px; }
+.history span { width: 18px; height: 18px; border-radius: 4px; }
+.sq-hit { background: var(--hit); } .sq-near { background: var(--near); } .sq-miss { background: var(--miss); }
+.result { margin-top: 18px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--line); }
+.result p { margin: 0 0 10px; }
+.result strong { font-size: 1.1rem; }
+
+/* Dictée */
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.modes button {
+  border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 9px 6px; font-weight: 700;
+}
+.modes button.expert { grid-column: 1 / -1; }
+.modes button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.listen { display: flex; gap: 10px; margin: 16px 0; }
+.listen .primary { flex: 1; font-size: 1.1rem; padding: 14px; }
+.board { display: grid; gap: 5px; margin: 0 auto 14px; }
+.brow { display: grid; gap: 5px; }
+.tile {
+  aspect-ratio: 1; display: grid; place-items: center;
+  border: 2px solid var(--line); border-radius: 6px; background: var(--card);
+  font-weight: 800; text-transform: uppercase; font-size: clamp(.8rem, 4.2vw, 1.4rem);
+}
+.tile.filled { border-color: var(--muted); }
+.tile.hit, .tile.near, .tile.miss { color: var(--tile-ink); border-color: transparent; }
+.tile.hit { background: var(--hit); } .tile.near { background: var(--near); } .tile.miss { background: var(--miss); }
+.entry { display: flex; gap: 8px; }
+.entry input {
+  flex: 1; min-width: 0; font: inherit; font-size: 1.15rem; padding: 10px 12px;
+  border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink);
+}
+.accents { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.accents button {
+  min-width: 40px; height: 40px; border: 1px solid var(--line); background: var(--card);
+  border-radius: 8px; font-weight: 700; font-size: 1.05rem;
+}
+.msg { min-height: 1.5em; margin: 10px 0 0; font-weight: 600; }
+
+footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
+footer p { margin: 0 0 6px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--ink); }
+.stat b { display: block; }
+
+/* Connections */
+:root { --tile-bg: #E3E7F1; --g0: #F2CF5B; --g1: #93CB7F; --g2: #92B6EC; --g3: #BB9DE2; --g-ink: #1A1D2E; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tile-bg: #2A3059; --g0: #E2BE4A; --g1: #7FBA6C; --g2: #7FA4DA; --g3: #A98BD2; } }
+:root[data-theme="dark"] { --tile-bg: #2A3059; --g0: #E2BE4A; --g1: #7FBA6C; --g2: #7FA4DA; --g3: #A98BD2; }
+.cn-modes { grid-template-columns: 1fr 1fr; }
+.cn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
+.cn-tile {
+  min-height: 66px; border: 0; border-radius: 10px; background: var(--tile-bg); color: var(--ink);
+  padding: 6px 4px; font-weight: 700; line-height: 1.15;
+  font-size: clamp(.7rem, 3.1vw, .95rem); overflow-wrap: anywhere; hyphens: auto;
+  transition: background-color .15s, transform .15s;
+}
+.cn-tile[aria-pressed="true"] { background: var(--ink); color: var(--paper); transform: scale(.97); }
+.cn-tile:disabled { opacity: 1; }
+.cn-solved { grid-column: 1 / -1; border-radius: 10px; padding: 10px 12px; text-align: center; color: var(--g-ink); }
+.cn-solved b { display: block; font-size: 1.02rem; }
+.cn-solved span { font-size: .95rem; }
+.cn-g0 { background: var(--g0); } .cn-g1 { background: var(--g1); } .cn-g2 { background: var(--g2); } .cn-g3 { background: var(--g3); }
+.cn-solved.missed { outline: 3px dashed var(--g-ink); outline-offset: -6px; }
+
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Highfields Daily</h1>
+      <p class="demo-tag">Demo: built with AI to show what’s possible</p>
+    </div>
+    <span class="stamp" id="day-stamp">Day 1</span>
+  </header>
+  <p class="preview" id="preview-note" hidden></p>
+
+  <div class="tabs" role="tablist" aria-label="Choose a puzzle">
+    <button role="tab" id="tab-tl" aria-controls="panel-tl" aria-selected="true">Timeline</button>
+    <button role="tab" id="tab-dc" aria-controls="panel-dc" aria-selected="false">Dictée</button>
+    <button role="tab" id="tab-cn" aria-controls="panel-cn" aria-selected="false">Connections</button>
+  </div>
+
+  <!-- TIMELINE -->
+  <section id="panel-tl" role="tabpanel" aria-labelledby="tab-tl">
+    <h2 id="tl-theme">Timeline</h2>
+    <p class="howto">Put the five events in order, earliest at the top. Green means the right place. Amber means one place out. You have five tries.</p>
+    <p class="rail-label">Earliest</p>
+    <ol id="tl-list"></ol>
+    <p class="rail-label end">Latest</p>
+    <div class="row">
+      <button class="primary" id="tl-check">Check order</button>
+      <span class="hint" id="tl-left"></span>
+    </div>
+    <div class="history" id="tl-history" aria-label="Your tries so far"></div>
+    <div class="result" id="tl-result" hidden>
+      <p id="tl-result-text"></p>
+      <button class="secondary" id="tl-share">Copy result</button>
+      <span class="hint" id="tl-share-note"></span>
+    </div>
+  </section>
+
+  <!-- DICTÉE -->
+  <section id="panel-dc" role="tabpanel" aria-labelledby="tab-dc" hidden>
+    <h2>Dictée</h2>
+    <p class="howto">Listen to the word, then type it. Accents count. Green means right letter, right place. Amber means it’s in the word but in the wrong place. Six tries.</p>
+    <div class="modes" role="group" aria-label="Choose a language">
+      <button data-mode="fr">French</button>
+      <button data-mode="es">Spanish</button>
+      <button data-mode="de">German</button>
+      <button data-mode="expert" class="expert">Expert: secret language, double points</button>
+    </div>
+    <p class="hint" id="dc-points-info"></p>
+    <div class="listen">
+      <button class="primary" id="dc-play">▶ Play word</button>
+      <button class="secondary" id="dc-slow">Slow</button>
+    </div>
+    <p class="hint" id="dc-voice-note"></p>
+    <div class="board" id="dc-board" aria-label="Your guesses"></div>
+    <div id="dc-entry-wrap">
+      <div class="entry">
+        <input id="dc-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the word you hear">
+        <button class="primary" id="dc-check">Check</button>
+      </div>
+      <div class="accents" id="dc-accents" aria-label="Accented letters"></div>
+    </div>
+    <p class="msg" id="dc-msg" role="status"></p>
+    <div class="result" id="dc-result" hidden>
+      <p id="dc-result-text"></p>
+      <button class="secondary" id="dc-share">Copy result</button>
+      <span class="hint" id="dc-share-note"></span>
+    </div>
+  </section>
+
+  <!-- CONNECTIONS -->
+  <section id="panel-cn" role="tabpanel" aria-labelledby="tab-cn" hidden>
+    <h2>Connections</h2>
+    <p class="howto">Find four groups of four science words. Pick four and press Submit. Some words look as if they fit more than one group, so think before you commit. Four mistakes allowed.</p>
+    <div class="modes cn-modes" role="group" aria-label="Choose a level">
+      <button data-cn="standard">Standard (KS3)</button>
+      <button data-cn="expert">Expert (GCSE), double points</button>
+    </div>
+    <p class="hint" id="cn-points-info"></p>
+    <div class="cn-grid" id="cn-grid"></div>
+    <p class="msg" id="cn-msg" role="status"></p>
+    <p class="hint" id="cn-mistakes"></p>
+    <div class="row" id="cn-controls">
+      <button class="secondary" id="cn-shuffle">Shuffle</button>
+      <button class="secondary" id="cn-clear">Deselect all</button>
+      <button class="primary" id="cn-submit">Submit</button>
+    </div>
+    <div class="result" id="cn-result" hidden>
+      <p id="cn-result-text"></p>
+      <button class="secondary" id="cn-share">Copy result</button>
+      <span class="hint" id="cn-share-note"></span>
+    </div>
+  </section>
+
+  <footer>
+    <div class="stats">
+      <div class="stat"><b>Timeline</b><span id="st-tl"></span></div>
+      <div class="stat"><b>Dictée</b><span id="st-dc"></span></div>
+      <div class="stat"><b>Connections</b><span id="st-cn"></span></div>
+    </div>
+    <p>A new puzzle every day at midnight.</p>
+    <p>Scores and streaks stay on this device. No logins, no accounts, no tracking.</p>
+    <p>This is a demonstration, not a school-supported tool, and it may be taken down at any time.</p>
+  </footer>
+</main>
+
+<script>
+/* =========================================================
+   CONTENT — departments edit these lists.
+   TIMELINE: each puzzle has a theme and five events.
+     Each event is [description, year] or [description, year, true] for an approximate date ("c.").
+     Use negative numbers for BC. Years within one puzzle must all be different.
+   DICTEE: each language has a list of [word, English meaning].
+   ========================================================= */
+const TIMELINE = [
+  { theme: "Medieval England", events: [
+    ["Battle of Hastings", 1066],
+    ["Domesday Book completed", 1086],
+    ["Murder of Thomas Becket", 1170],
+    ["Magna Carta sealed", 1215],
+    ["Black Death reaches England", 1348]] },
+  { theme: "The Tudors", events: [
+    ["Battle of Bosworth", 1485],
+    ["Henry VIII becomes king", 1509],
+    ["Act of Supremacy", 1534],
+    ["Elizabeth I becomes queen", 1558],
+    ["Defeat of the Spanish Armada", 1588]] },
+  { theme: "The Stuarts", events: [
+    ["Gunpowder Plot", 1605],
+    ["Mayflower sails to America", 1620],
+    ["English Civil War begins", 1642],
+    ["Execution of Charles I", 1649],
+    ["Great Fire of London", 1666]] },
+  { theme: "Industrial Britain", events: [
+    ["James Watt patents his improved steam engine", 1769],
+    ["Britain abolishes the slave trade", 1807],
+    ["Stockton and Darlington Railway opens", 1825],
+    ["Slavery Abolition Act passed", 1833],
+    ["Great Exhibition at the Crystal Palace", 1851]] },
+  { theme: "Age of revolutions", events: [
+    ["American Declaration of Independence", 1776],
+    ["Storming of the Bastille", 1789],
+    ["Haiti declares independence", 1804],
+    ["Revolutions sweep across Europe", 1848],
+    ["Russian Revolution", 1917]] },
+  { theme: "The First World War", events: [
+    ["Assassination of Franz Ferdinand", 1914],
+    ["Battle of the Somme begins", 1916],
+    ["USA enters the war", 1917],
+    ["Armistice signed", 1918],
+    ["Treaty of Versailles signed", 1919]] },
+  { theme: "Democracy in Britain", events: [
+    ["Peterloo Massacre", 1819],
+    ["Great Reform Act", 1832],
+    ["Emmeline Pankhurst founds the WSPU", 1903],
+    ["Some women over 30 win the vote", 1918],
+    ["Women win the vote on equal terms with men", 1928]] },
+  { theme: "The Second World War", events: [
+    ["Germany invades Poland", 1939],
+    ["Battle of Britain", 1940],
+    ["Attack on Pearl Harbor", 1941],
+    ["D-Day landings", 1944],
+    ["Atomic bomb dropped on Hiroshima", 1945]] },
+  { theme: "The Cold War", events: [
+    ["Berlin Airlift begins", 1948],
+    ["Berlin Wall built", 1961],
+    ["Cuban Missile Crisis", 1962],
+    ["First Moon landing", 1969],
+    ["Fall of the Berlin Wall", 1989]] },
+  { theme: "US civil rights", events: [
+    ["Brown v Board of Education ruling", 1954],
+    ["Rosa Parks arrested in Montgomery", 1955],
+    ["March on Washington", 1963],
+    ["Civil Rights Act passed", 1964],
+    ["Martin Luther King Jr assassinated", 1968]] },
+  { theme: "The ancient world", events: [
+    ["Great Pyramid of Giza built", -2560, true],
+    ["Traditional founding of Rome", -753],
+    ["Julius Caesar assassinated", -44],
+    ["Romans invade Britain", 43],
+    ["Building of Hadrian’s Wall begins", 122]] },
+  { theme: "Britain and empire", events: [
+    ["East India Company founded", 1600],
+    ["Indian Rebellion", 1857],
+    ["Berlin Conference divides Africa", 1884],
+    ["India and Pakistan gain independence", 1947],
+    ["Empire Windrush arrives at Tilbury", 1948]] },
+  { theme: "Discovery and science", events: [
+    ["Columbus reaches the Americas", 1492],
+    ["Newton publishes the Principia", 1687],
+    ["Darwin publishes On the Origin of Species", 1859],
+    ["Wright brothers’ first powered flight", 1903],
+    ["Fleming discovers penicillin", 1928]] },
+  { theme: "Modern Britain", events: [
+    ["NHS founded", 1948],
+    ["Coronation of Elizabeth II", 1953],
+    ["England win the World Cup", 1966],
+    ["UK joins the EEC", 1973],
+    ["Channel Tunnel opens", 1994]] }
+];
+
+const DICTEE = {
+  fr: { name: "French", voice: "fr-FR", accents: "éèêëàâçîïôûù", words: [
+    ["château", "castle"], ["fenêtre", "window"], ["bibliothèque", "library"], ["poisson", "fish"],
+    ["école", "school"], ["hôpital", "hospital"], ["garçon", "boy"], ["frère", "brother"],
+    ["forêt", "forest"], ["déjeuner", "lunch"], ["piscine", "swimming pool"], ["chaussure", "shoe"],
+    ["île", "island"], ["ordinateur", "computer"]] },
+  es: { name: "Spanish", voice: "es-ES", accents: "áéíóúñü", words: [
+    ["mañana", "tomorrow / morning"], ["cumpleaños", "birthday"], ["árbol", "tree"], ["lápiz", "pencil"],
+    ["canción", "song"], ["pájaro", "bird"], ["biblioteca", "library"], ["murciélago", "bat (animal)"],
+    ["corazón", "heart"], ["jamón", "ham"], ["pequeño", "small"], ["ciudad", "city"],
+    ["naranja", "orange"], ["azúcar", "sugar"]] },
+  de: { name: "German", voice: "de-DE", accents: "äöüß", words: [
+    ["Mädchen", "girl"], ["Straße", "street"], ["Frühstück", "breakfast"], ["Schmetterling", "butterfly"],
+    ["Bücherei", "library"], ["Brötchen", "bread roll"], ["Fußball", "football"], ["Schlüssel", "key"],
+    ["Krankenhaus", "hospital"], ["Geschwister", "brothers and sisters"], ["Hähnchen", "chicken"],
+    ["Wörterbuch", "dictionary"], ["Eichhörnchen", "squirrel"], ["Kühlschrank", "fridge"]] }
+};
+
+/* CONNECTIONS: each puzzle is four groups, listed easiest to hardest.
+   Each group is [group name, [four words]]. No word may appear twice in a puzzle,
+   and the 16 words must split into the four groups in only one way. */
+const CONNECTIONS = {
+  standard: [
+    [["Planets", ["Mars", "Venus", "Saturn", "Neptune"]],
+     ["Organs", ["Heart", "Liver", "Lungs", "Kidney"]],
+     ["Changes of state", ["Melting", "Freezing", "Boiling", "Condensing"]],
+     ["Energy stores", ["Kinetic", "Chemical", "Thermal", "Elastic"]]],
+    [["Parts of a plant", ["Root", "Stem", "Leaf", "Petal"]],
+     ["Metals", ["Iron", "Copper", "Zinc", "Magnesium"]],
+     ["Gases in the air", ["Nitrogen", "Oxygen", "Argon", "Carbon dioxide"]],
+     ["Units", ["Newton", "Joule", "Watt", "Metre"]]],
+    [["Sense organs", ["Eye", "Ear", "Nose", "Tongue"]],
+     ["Lab equipment", ["Beaker", "Test tube", "Bunsen burner", "Pipette"]],
+     ["Forces", ["Friction", "Gravity", "Upthrust", "Air resistance"]],
+     ["Parts of an animal cell", ["Nucleus", "Cytoplasm", "Cell membrane", "Mitochondria"]]],
+    [["Bones", ["Skull", "Femur", "Ribs", "Pelvis"]],
+     ["Renewable energy resources", ["Wind", "Solar", "Tidal", "Geothermal"]],
+     ["Nutrients", ["Protein", "Carbohydrate", "Lipid", "Fibre"]],
+     ["Non-renewable energy resources", ["Coal", "Oil", "Natural gas", "Uranium"]]],
+    [["Rocks", ["Granite", "Basalt", "Limestone", "Marble"]],
+     ["Digestive system", ["Stomach", "Oesophagus", "Small intestine", "Rectum"]],
+     ["Types of acid", ["Hydrochloric", "Sulfuric", "Nitric", "Citric"]],
+     ["Indicators", ["Litmus", "Universal indicator", "Phenolphthalein", "Methyl orange"]]],
+    [["Colours of the spectrum", ["Red", "Orange", "Indigo", "Violet"]],
+     ["Parts of the eye", ["Retina", "Lens", "Pupil", "Iris"]],
+     ["Parts of the ear", ["Eardrum", "Cochlea", "Ossicles", "Ear canal"]],
+     ["What light can do", ["Reflection", "Refraction", "Absorption", "Dispersion"]]],
+    [["Vertebrate groups", ["Mammals", "Birds", "Reptiles", "Amphibians"]],
+     ["Food chain words", ["Producer", "Consumer", "Predator", "Prey"]],
+     ["Microorganisms", ["Bacteria", "Virus", "Fungus", "Protist"]],
+     ["Parts of a flower", ["Anther", "Stigma", "Filament", "Petal"]]],
+    [["Electrical insulators", ["Rubber", "Plastic", "Wood", "Glass"]],
+     ["Circuit components", ["Resistor", "Switch", "Cell", "Bulb"]],
+     ["Electrical quantities", ["Current", "Voltage", "Resistance", "Power"]],
+     ["Types of joint", ["Hinge", "Ball and socket", "Pivot", "Fixed"]]],
+    [["Noble gases", ["Helium", "Neon", "Argon", "Krypton"]],
+     ["Separation techniques", ["Filtration", "Distillation", "Chromatography", "Evaporation"]],
+     ["Signs of a chemical reaction", ["Fizzing", "Colour change", "Temperature change", "Precipitate"]],
+     ["Kinds of substance", ["Element", "Compound", "Mixture", "Alloy"]]],
+    [["Blood vessels", ["Artery", "Vein", "Capillary", "Aorta"]],
+     ["Parts of the blood", ["Plasma", "Platelets", "Red blood cells", "White blood cells"]],
+     ["Breathing system", ["Trachea", "Bronchi", "Alveoli", "Diaphragm"]],
+     ["Muscles", ["Biceps", "Triceps", "Hamstring", "Quadriceps"]]]
+  ],
+  expert: [
+    [["Hormones", ["Insulin", "Adrenaline", "Oestrogen", "Thyroxine"]],
+     ["Digestive enzymes", ["Amylase", "Protease", "Lipase", "Pepsin"]],
+     ["Cell organelles", ["Ribosome", "Mitochondrion", "Chloroplast", "Nucleus"]],
+     ["Plant tissues", ["Xylem", "Phloem", "Epidermis", "Meristem"]]],
+    [["Halogens", ["Fluorine", "Chlorine", "Bromine", "Iodine"]],
+     ["Alkali metals", ["Lithium", "Sodium", "Potassium", "Rubidium"]],
+     ["Noble gases", ["Neon", "Argon", "Krypton", "Xenon"]],
+     ["Transition metals", ["Iron", "Copper", "Nickel", "Chromium"]]],
+    [["Wave properties", ["Amplitude", "Frequency", "Wavelength", "Period"]],
+     ["Vector quantities", ["Velocity", "Displacement", "Acceleration", "Momentum"]],
+     ["Electromagnetic waves", ["Radio", "Microwave", "Infrared", "Ultraviolet"]],
+     ["Nuclear radiation", ["Alpha", "Beta", "Gamma", "Neutron"]]],
+    [["Genetics terms", ["Allele", "Genotype", "Phenotype", "Homozygous"]],
+     ["Carbon cycle processes", ["Photosynthesis", "Respiration", "Combustion", "Decomposition"]],
+     ["Abiotic factors", ["Light intensity", "Temperature", "Soil pH", "Wind speed"]],
+     ["Biotic factors", ["Predation", "Competition", "Disease", "Food availability"]]],
+    [["Polymers", ["Nylon", "PVC", "PTFE", "Polystyrene"]],
+     ["Types of reaction", ["Neutralisation", "Oxidation", "Reduction", "Thermal decomposition"]],
+     ["Alkanes", ["Methane", "Ethane", "Propane", "Butane"]],
+     ["Alkenes", ["Ethene", "Propene", "Butene", "Pentene"]]],
+    [["Units", ["Ohm", "Coulomb", "Volt", "Ampere"]],
+     ["Circuit components", ["Thermistor", "LDR", "Diode", "Resistor"]],
+     ["Contact forces", ["Tension", "Friction", "Drag", "Upthrust"]],
+     ["Energy transfer pathways", ["Mechanical", "Electrical", "Heating", "Radiation"]]],
+    [["Communicable diseases", ["Measles", "Malaria", "Tuberculosis", "Influenza"]],
+     ["Parts of the heart", ["Atrium", "Ventricle", "Aorta", "Vena cava"]],
+     ["Endocrine glands", ["Pituitary", "Thyroid", "Pancreas", "Adrenal"]],
+     ["Parts of the eye", ["Cornea", "Retina", "Ciliary muscle", "Suspensory ligament"]]],
+    [["Gases in the air", ["Nitrogen", "Oxygen", "Argon", "Carbon dioxide"]],
+     ["Alloys", ["Steel", "Brass", "Bronze", "Solder"]],
+     ["Composites", ["Concrete", "Fibreglass", "Plywood", "Carbon fibre"]],
+     ["Extracting metals", ["Electrolysis", "Blast furnace", "Phytomining", "Bioleaching"]]],
+    [["Solar system objects", ["Comet", "Asteroid", "Moon", "Dwarf planet"]],
+     ["Describing motion", ["Speed", "Velocity", "Acceleration", "Displacement"]],
+     ["Life of a Sun-like star", ["Protostar", "Main sequence", "Red giant", "White dwarf"]],
+     ["Only massive stars", ["Red supergiant", "Supernova", "Neutron star", "Black hole"]]],
+    [["Forms of carbon", ["Diamond", "Graphite", "Graphene", "Fullerene"]],
+     ["Separation techniques", ["Filtration", "Crystallisation", "Fractional distillation", "Chromatography"]],
+     ["Tests for gases", ["Limewater", "Glowing splint", "Squeaky pop", "Damp litmus paper"]],
+     ["Flame test colours", ["Crimson", "Lilac", "Yellow", "Green"]]]
+  ]
+};
+
+/* =========================================================
+   SET-UP
+   ========================================================= */
+const START = new Date(2026, 10, 15); // 15 November 2026 is day 1
+const $ = s => document.querySelector(s);
+
+function getDay() {
+  const p = new URLSearchParams(location.search).get("day");
+  if (p && /^\d+$/.test(p) && Number(p) > 0) return { n: Number(p), preview: true };
+  const now = new Date();
+  const mid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return { n: Math.max(1, Math.round((mid - START) / 86400000) + 1), preview: false };
+}
+const { n: DAY, preview: PREVIEW } = getDay();
+
+// Storage: saves to this browser only. Previews keep scores in memory and never save.
+const mem = {};
+const store = {
+  get(k, d) {
+    if (k in mem) return mem[k];
+    if (PREVIEW) return d;
+    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; }
+  },
+  set(k, v) {
+    mem[k] = v;
+    if (PREVIEW) return;
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable: play continues */ }
+  }
+};
+
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function shuffle(arr, r) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const pick = (len, offset = 0) => (((DAY - 1 + offset) % len) + len) % len;
+
+function formatYear(y, approx) {
+  const c = approx ? "c. " : "";
+  if (y < 0) return c + (-y) + " BC";
+  if (y < 500) return c + "AD " + y;
+  return c + y;
+}
+
+/* ---------- Stats ---------- */
+function getStats() {
+  const s = store.get("hd-stats", {});
+  ["timeline", "dictee", "connections"].forEach(g => { if (!s[g]) s[g] = { points: 0, streak: 0, last: 0 }; });
+  return s;
+}
+function recordResult(game, won, pts) {
+  const s = getStats();
+  const g = s[game];
+  if (won) {
+    g.points += pts;
+    if (g.last !== DAY) { g.streak = (g.last === DAY - 1) ? g.streak + 1 : 1; g.last = DAY; }
+  } else if (g.last !== DAY) {
+    g.streak = 0;
+  }
+  store.set("hd-stats", s);
+  renderStats();
+}
+function renderStats() {
+  const s = getStats();
+  const line = g => `${g.points} points, streak ${g.streak}`;
+  $("#st-tl").textContent = line(s.timeline);
+  $("#st-dc").textContent = line(s.dictee);
+  $("#st-cn").textContent = line(s.connections);
+}
+
+async function copyText(text, noteEl) {
+  try { await navigator.clipboard.writeText(text); noteEl.textContent = "Copied. Paste it into Teams."; }
+  catch (e) { window.prompt("Copy your result:", text); }
+}
+const EMOJI = { hit: "🟩", near: "🟨", miss: "⬜" };
+
+/* =========================================================
+   TIMELINE
+   ========================================================= */
+const tp = TIMELINE[pick(TIMELINE.length)];
+const correct = tp.events.map((e, i) => i).sort((a, b) => tp.events[a][1] - tp.events[b][1]);
+const TL_KEY = "hd-tl-" + DAY;
+const TL_MAX = 5;
+let tl = store.get(TL_KEY, null);
+if (!tl) {
+  const r = rng(DAY * 101 + 7);
+  let order, tries = 0;
+  do { order = shuffle(correct, r); tries++; }
+  while (order.filter((v, i) => v === correct[i]).length > 1 && tries < 100);
+  tl = { order, guesses: [], marks: Array(5).fill(null), done: false, won: false };
+}
+
+function rateOrder(order) {
+  return order.map((ev, pos) => {
+    const cp = correct.indexOf(ev);
+    return cp === pos ? "hit" : Math.abs(cp - pos) === 1 ? "near" : "miss";
+  });
+}
+function moveCard(pos, dir) {
+  const to = pos + dir;
+  if (tl.done || to < 0 || to >= tl.order.length) return;
+  [tl.order[pos], tl.order[to]] = [tl.order[to], tl.order[pos]];
+  tl.marks[pos] = null; tl.marks[to] = null;
+  store.set(TL_KEY, tl);
+  renderTimeline();
+  const btn = document.querySelector(`#tl-list li:nth-child(${to + 1}) button[data-dir="${dir}"]`);
+  if (btn && !btn.disabled) btn.focus();
+}
+function renderTimeline() {
+  $("#tl-theme").textContent = tp.theme;
+  const list = $("#tl-list");
+  list.innerHTML = "";
+  tl.order.forEach((ev, pos) => {
+    const [text, year, approx] = tp.events[ev];
+    const li = document.createElement("li");
+    li.className = "card" + (tl.marks[pos] ? " " + tl.marks[pos] : "");
+    const body = document.createElement("div");
+    const evEl = document.createElement("span"); evEl.className = "ev"; evEl.textContent = text;
+    body.appendChild(evEl);
+    if (tl.done) { const yr = document.createElement("span"); yr.className = "yr"; yr.textContent = formatYear(year, approx); body.appendChild(yr); }
+    const moves = document.createElement("div"); moves.className = "moves";
+    [[-1, "↑", "Move up"], [1, "↓", "Move down"]].forEach(([dir, sym, label]) => {
+      const b = document.createElement("button");
+      b.textContent = sym; b.dataset.dir = dir;
+      b.setAttribute("aria-label", `${label}: ${text}`);
+      b.disabled = tl.done || (dir === -1 && pos === 0) || (dir === 1 && pos === tl.order.length - 1);
+      b.addEventListener("click", () => moveCard(pos, dir));
+      moves.appendChild(b);
+    });
+    li.append(body, moves);
+    list.appendChild(li);
+  });
+
+  const hist = $("#tl-history");
+  hist.innerHTML = "";
+  tl.guesses.forEach(g => {
+    const row = document.createElement("div"); row.className = "hrow";
+    g.forEach(m => { const s = document.createElement("span"); s.className = "sq-" + m; row.appendChild(s); });
+    hist.appendChild(row);
+  });
+
+  $("#tl-check").disabled = tl.done;
+  $("#tl-left").textContent = tl.done ? "" : `${TL_MAX - tl.guesses.length} ${TL_MAX - tl.guesses.length === 1 ? "try" : "tries"} left`;
+
+  const res = $("#tl-result");
+  res.hidden = !tl.done;
+  if (tl.done) {
+    $("#tl-result-text").innerHTML = "";
+    const strong = document.createElement("strong");
+    strong.textContent = tl.won
+      ? `Solved in ${tl.guesses.length}. +${(TL_MAX + 1 - tl.guesses.length) * 10} points`
+      : "Not this time. Here’s the correct order.";
+    $("#tl-result-text").appendChild(strong);
+  }
+}
+$("#tl-check").addEventListener("click", () => {
+  if (tl.done) return;
+  const res = rateOrder(tl.order);
+  tl.guesses.push(res);
+  tl.marks = res.slice();
+  if (res.every(m => m === "hit")) {
+    tl.done = true; tl.won = true;
+    recordResult("timeline", true, (TL_MAX + 1 - tl.guesses.length) * 10);
+  } else if (tl.guesses.length >= TL_MAX) {
+    tl.done = true; tl.won = false;
+    tl.order = correct.slice();
+    tl.marks = Array(5).fill("reveal");
+    recordResult("timeline", false, 0);
+  }
+  store.set(TL_KEY, tl);
+  renderTimeline();
+});
+$("#tl-share").addEventListener("click", () => {
+  const score = tl.won ? `${tl.guesses.length}/${TL_MAX}` : `X/${TL_MAX}`;
+  const grid = tl.guesses.map(g => g.map(m => EMOJI[m]).join("")).join("\n");
+  copyText(`Highfields Daily: Timeline #${DAY}\n${tp.theme}\n${score}\n${grid}`, $("#tl-share-note"));
+});
+
+/* =========================================================
+   DICTÉE
+   ========================================================= */
+const DC_MAX = 6;
+const LANGS = Object.keys(DICTEE);
+let dcMode = store.get("hd-dc-mode", "fr");
+if (dcMode !== "expert" && !DICTEE[dcMode]) dcMode = "fr";
+
+function dcPuzzle(mode) {
+  if (mode === "expert") {
+    const lang = LANGS[Math.floor(rng(DAY * 31 + 5)() * LANGS.length)];
+    const L = DICTEE[lang];
+    const w = L.words[pick(L.words.length, 7)]; // different word from the standard one
+    return { lang, word: w[0], meaning: w[1], expert: true };
+  }
+  const L = DICTEE[mode];
+  const w = L.words[pick(L.words.length)];
+  return { lang: mode, word: w[0], meaning: w[1], expert: false };
+}
+const norm = s => s.normalize("NFC").toLowerCase();
+const chars = s => Array.from(norm(s));
+
+function rateWord(guess, target) {
+  const g = chars(guess), t = chars(target);
+  const res = Array(t.length).fill("miss");
+  const counts = {};
+  t.forEach((c, i) => { if (g[i] === c) res[i] = "hit"; else counts[c] = (counts[c] || 0) + 1; });
+  g.forEach((c, i) => { if (res[i] !== "hit" && counts[c] > 0) { res[i] = "near"; counts[c]--; } });
+  return res;
+}
+
+let pz, dcKey, dc;
+function loadDictee() {
+  pz = dcPuzzle(dcMode);
+  dcKey = `hd-dc-${DAY}-${dcMode}`;
+  dc = store.get(dcKey, null) || { guesses: [], done: false, won: false };
+  $("#dc-input").value = "";
+  $("#dc-msg").textContent = "";
+  $("#dc-voice-note").textContent = "";
+  $("#dc-share-note").textContent = "";
+  renderDictee();
+}
+function dcPoints(nGuesses, expert) { return (DC_MAX + 1 - nGuesses) * 10 * (expert ? 2 : 1); }
+
+function renderDictee() {
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === dcMode)));
+  $("#dc-points-info").textContent = pz.expert
+    ? "Expert: today’s language is a secret. Up to 120 points."
+    : `${DICTEE[pz.lang].name}: up to 60 points.`;
+
+  const target = chars(pz.word);
+  const len = target.length;
+  const board = $("#dc-board");
+  board.style.maxWidth = `min(100%, ${len * 50}px)`;
+  board.innerHTML = "";
+  const typed = chars($("#dc-input").value);
+  for (let r = 0; r < DC_MAX; r++) {
+    const row = document.createElement("div");
+    row.className = "brow";
+    row.style.gridTemplateColumns = `repeat(${len}, 1fr)`;
+    const guess = dc.guesses[r];
+    const marks = guess ? rateWord(guess, pz.word) : null;
+    const g = guess ? chars(guess) : (r === dc.guesses.length && !dc.done ? typed : []);
+    for (let i = 0; i < len; i++) {
+      const t = document.createElement("div");
+      t.className = "tile" + (marks ? " " + marks[i] : (g[i] ? " filled" : ""));
+      t.textContent = g[i] || "";
+      row.appendChild(t);
+    }
+    board.appendChild(row);
+  }
+
+  const inp = $("#dc-input");
+  inp.lang = pz.expert ? "" : DICTEE[pz.lang].voice;
+  inp.placeholder = `${len} letters`;
+  $("#dc-entry-wrap").hidden = dc.done;
+
+  const acc = $("#dc-accents");
+  acc.innerHTML = "";
+  const set = pz.expert ? [...new Set(LANGS.flatMap(l => Array.from(DICTEE[l].accents)))] : Array.from(DICTEE[pz.lang].accents);
+  set.forEach(c => {
+    const b = document.createElement("button");
+    b.textContent = c; b.setAttribute("aria-label", "Insert " + c);
+    b.addEventListener("click", () => insertChar(c));
+    acc.appendChild(b);
+  });
+
+  const res = $("#dc-result");
+  res.hidden = !dc.done;
+  if (dc.done) {
+    const langLine = pz.expert ? ` The language was ${DICTEE[pz.lang].name}.` : "";
+    $("#dc-result-text").innerHTML = "";
+    const strong = document.createElement("strong");
+    strong.textContent = dc.won ? `Correct in ${dc.guesses.length}. +${dcPoints(dc.guesses.length, pz.expert)} points` : "Not this time.";
+    const p = document.createElement("span");
+    p.textContent = ` The word was “${pz.word}”, meaning ${pz.meaning}.${langLine}`;
+    $("#dc-result-text").append(strong, p);
+  }
+}
+function onInput() {
+  const inp = $("#dc-input");
+  const len = chars(pz.word).length;
+  const arr = Array.from(inp.value.normalize("NFC"));
+  if (arr.length > len) inp.value = arr.slice(0, len).join("");
+  $("#dc-msg").textContent = "";
+  renderDictee();
+}
+function insertChar(c) {
+  const inp = $("#dc-input");
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? s;
+  inp.value = inp.value.slice(0, s) + c + inp.value.slice(e);
+  onInput();
+  inp.focus();
+  const p = Math.min(s + c.length, inp.value.length);
+  inp.setSelectionRange(p, p);
+}
+function checkDictee() {
+  if (dc.done) return;
+  const inp = $("#dc-input");
+  const guess = norm(inp.value.trim());
+  const len = chars(pz.word).length;
+  if (Array.from(guess).length !== len) { $("#dc-msg").textContent = `Your answer needs ${len} letters.`; return; }
+  if (!/^\p{L}+$/u.test(guess)) { $("#dc-msg").textContent = "Use letters only."; return; }
+  dc.guesses.push(guess);
+  inp.value = "";
+  if (guess === norm(pz.word)) {
+    dc.done = true; dc.won = true;
+    recordResult("dictee", true, dcPoints(dc.guesses.length, pz.expert));
+  } else if (dc.guesses.length >= DC_MAX) {
+    dc.done = true; dc.won = false;
+    recordResult("dictee", false, 0);
+  }
+  store.set(dcKey, dc);
+  renderDictee();
+  if (!dc.done) inp.focus();
+}
+
+/* Speech: uses the device’s own voices, preferring ones that run on the device. */
+let voices = [];
+function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.addEventListener("voiceschanged", loadVoices); }
+function speak(slow) {
+  const note = $("#dc-voice-note");
+  if (!("speechSynthesis" in window)) { note.textContent = "This browser can’t read words aloud. Try Chrome, Edge or Safari."; return; }
+  const L = DICTEE[pz.lang];
+  const prefix = L.voice.slice(0, 2).toLowerCase();
+  const matches = voices.filter(v => v.lang.replace("_", "-").toLowerCase().startsWith(prefix));
+  const voice = matches.find(v => v.localService) || matches[0];
+  const u = new SpeechSynthesisUtterance(pz.word);
+  u.lang = L.voice;
+  if (voice) u.voice = voice;
+  u.rate = slow ? 0.55 : 0.85;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+  note.textContent = voice ? "" : (pz.expert
+    ? "This device has no voice for today’s language, so it may sound wrong. Try another browser."
+    : `This device has no ${L.name} voice, so it may sound wrong. Try another browser.`);
+}
+
+$("#dc-play").addEventListener("click", () => speak(false));
+$("#dc-slow").addEventListener("click", () => speak(true));
+$("#dc-check").addEventListener("click", checkDictee);
+$("#dc-input").addEventListener("input", onInput);
+$("#dc-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); checkDictee(); } });
+document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+  dcMode = b.dataset.mode;
+  store.set("hd-dc-mode", dcMode);
+  loadDictee();
+}));
+$("#dc-share").addEventListener("click", () => {
+  const label = pz.expert ? "Expert" : DICTEE[pz.lang].name;
+  const score = dc.won ? `${dc.guesses.length}/${DC_MAX}` : `X/${DC_MAX}`;
+  const grid = dc.guesses.map(g => rateWord(g, pz.word).map(m => EMOJI[m]).join("")).join("\n");
+  copyText(`Highfields Daily: Dictée #${DAY} (${label})\n${score}\n${grid}`, $("#dc-share-note"));
+});
+
+/* =========================================================
+   CONNECTIONS
+   ========================================================= */
+const CN_MAX = 4;
+const CN_EMOJI = ["🟨", "🟩", "🟦", "🟪"];
+let cnMode = store.get("hd-cn-mode", "standard");
+if (!CONNECTIONS[cnMode]) cnMode = "standard";
+let cnP, cnKey, cn, cnSel = [];
+
+const cnGroupOf = w => cnP.findIndex(g => g[1].includes(w));
+const cnPoints = (mistakes, expert) => (20 + (CN_MAX - mistakes) * 10) * (expert ? 2 : 1);
+
+function loadCn() {
+  const list = CONNECTIONS[cnMode];
+  cnP = list[pick(list.length)];
+  cnKey = `hd-cn-${DAY}-${cnMode}`;
+  cn = store.get(cnKey, null);
+  if (!cn) {
+    const words = cnP.flatMap(g => g[1]);
+    cn = { order: shuffle(words, rng(DAY * 53 + (cnMode === "expert" ? 11 : 1))), solved: [], guesses: [], mistakes: 0, done: false, won: false };
+  }
+  cnSel = [];
+  $("#cn-msg").textContent = "";
+  $("#cn-share-note").textContent = "";
+  renderCn();
+}
+function solvedBlock(gi, missed) {
+  const d = document.createElement("div");
+  d.className = `cn-solved cn-g${gi}` + (missed ? " missed" : "");
+  const b = document.createElement("b"); b.textContent = cnP[gi][0];
+  const sp = document.createElement("span"); sp.textContent = cnP[gi][1].join(", ");
+  d.append(b, sp);
+  return d;
+}
+function renderCn() {
+  const expert = cnMode === "expert";
+  document.querySelectorAll("[data-cn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cn === cnMode)));
+  $("#cn-points-info").textContent = expert ? "Expert: GCSE content. Up to 120 points." : "Standard: KS3 content. Up to 60 points.";
+
+  const grid = $("#cn-grid");
+  grid.innerHTML = "";
+  cn.solved.forEach(gi => grid.appendChild(solvedBlock(gi, false)));
+  if (cn.done && !cn.won) {
+    [0, 1, 2, 3].filter(gi => !cn.solved.includes(gi)).forEach(gi => grid.appendChild(solvedBlock(gi, true)));
+  } else {
+    cn.order.filter(w => !cn.solved.includes(cnGroupOf(w))).forEach(w => {
+      const b = document.createElement("button");
+      b.className = "cn-tile";
+      b.textContent = w;
+      b.setAttribute("aria-pressed", String(cnSel.includes(w)));
+      b.disabled = cn.done;
+      b.addEventListener("click", () => {
+        if (cnSel.includes(w)) cnSel = cnSel.filter(x => x !== w);
+        else if (cnSel.length < 4) cnSel.push(w);
+        $("#cn-msg").textContent = "";
+        renderCn();
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  const left = CN_MAX - cn.mistakes;
+  $("#cn-mistakes").textContent = cn.done ? "" : `Mistakes left: ${"●".repeat(left)}${"○".repeat(cn.mistakes)}`;
+  $("#cn-controls").hidden = cn.done;
+  $("#cn-submit").disabled = cnSel.length !== 4;
+  $("#cn-clear").disabled = cnSel.length === 0;
+
+  const res = $("#cn-result");
+  res.hidden = !cn.done;
+  if (cn.done) {
+    $("#cn-result-text").innerHTML = "";
+    const strong = document.createElement("strong");
+    strong.textContent = cn.won
+      ? `Solved with ${cn.mistakes} ${cn.mistakes === 1 ? "mistake" : "mistakes"}. +${cnPoints(cn.mistakes, expert)} points`
+      : "Out of mistakes. The groups you missed are outlined.";
+    $("#cn-result-text").appendChild(strong);
+  }
+}
+$("#cn-submit").addEventListener("click", () => {
+  if (cn.done || cnSel.length !== 4) return;
+  const key = cnSel.slice().sort().join("|");
+  if (cn.guesses.some(g => g.slice().sort().join("|") === key)) { $("#cn-msg").textContent = "You’ve already tried that group."; return; }
+  cn.guesses.push(cnSel.slice());
+  const groups = cnSel.map(cnGroupOf);
+  const counts = {};
+  groups.forEach(g => counts[g] = (counts[g] || 0) + 1);
+  const best = Math.max(...Object.values(counts));
+  if (best === 4) {
+    cn.solved.push(groups[0]);
+    cnSel = [];
+    $("#cn-msg").textContent = "";
+    if (cn.solved.length === 4) {
+      cn.done = true; cn.won = true;
+      recordResult("connections", true, cnPoints(cn.mistakes, cnMode === "expert"));
+    }
+  } else {
+    cn.mistakes++;
+    $("#cn-msg").textContent = best === 3 ? "One away." : "Not a group.";
+    if (cn.mistakes >= CN_MAX) {
+      cn.done = true; cn.won = false; cnSel = [];
+      $("#cn-msg").textContent = "";
+      recordResult("connections", false, 0);
+    }
+  }
+  store.set(cnKey, cn);
+  renderCn();
+});
+$("#cn-shuffle").addEventListener("click", () => {
+  cn.order = shuffle(cn.order, Math.random);
+  store.set(cnKey, cn);
+  renderCn();
+});
+$("#cn-clear").addEventListener("click", () => { cnSel = []; renderCn(); });
+document.querySelectorAll("[data-cn]").forEach(b => b.addEventListener("click", () => {
+  cnMode = b.dataset.cn;
+  store.set("hd-cn-mode", cnMode);
+  loadCn();
+}));
+$("#cn-share").addEventListener("click", () => {
+  const label = cnMode === "expert" ? "Expert" : "Standard";
+  const grid = cn.guesses.map(g => g.map(w => CN_EMOJI[cnGroupOf(w)]).join("")).join("\n");
+  copyText(`Highfields Daily: Connections #${DAY} (${label})\n${grid}`, $("#cn-share-note"));
+});
+
+/* =========================================================
+   TABS AND START-UP
+   ========================================================= */
+const TABS = ["tl", "dc", "cn"];
+function showTab(which) {
+  if (!TABS.includes(which)) which = "tl";
+  TABS.forEach(t => {
+    $("#tab-" + t).setAttribute("aria-selected", String(t === which));
+    $("#panel-" + t).hidden = t !== which;
+  });
+  store.set("hd-tab", which);
+}
+TABS.forEach(t => $("#tab-" + t).addEventListener("click", () => showTab(t)));
+
+$("#day-stamp").textContent = "Day " + DAY;
+if (PREVIEW) {
+  const note = $("#preview-note");
+  note.hidden = false;
+  note.textContent = `Teacher preview of day ${DAY}. Scores aren’t saved.`;
+}
+renderTimeline();
+loadDictee();
+loadCn();
+renderStats();
+showTab(store.get("hd-tab", "tl"));
+</script>
+</body>
+</html>
