@@ -97,8 +97,8 @@ h1 {
 }
 
 /* Tabs */
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 5px; margin-bottom: 18px; }
-.tabs button { border: 0; background: transparent; border-radius: 10px; padding: 10px; font-weight: 700; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 5px; margin-bottom: 18px; }
+.tabs button { border: 0; background: transparent; border-radius: 10px; padding: 10px 4px; font-weight: 700; font-size: clamp(.8rem, 3.4vw, 1rem); }
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 
 h2 { margin: 0 0 4px; font-size: 1.35rem; }
@@ -182,7 +182,7 @@ h2 { margin: 0 0 4px; font-size: 1.35rem; }
 
 footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
 footer p { margin: 0 0 6px; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
 .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--ink); }
 .stat b { display: block; }
 
@@ -205,6 +205,24 @@ footer p { margin: 0 0 6px; }
 .cn-solved span { font-size: .95rem; }
 .cn-g0 { background: var(--g0); } .cn-g1 { background: var(--g1); } .cn-g2 { background: var(--g2); } .cn-g3 { background: var(--g3); }
 .cn-solved.missed { outline: 3px dashed var(--g-ink); outline-offset: -6px; }
+
+/* Dictée+ : der, die, das */
+.dd-progress { display: flex; gap: 4px; margin: 14px 0; }
+.dd-progress span { flex: 1; height: 8px; border-radius: 4px; background: var(--tile-bg); }
+.dd-progress .hit { background: var(--hit); } .dd-progress .miss { background: #C2410C; } .dd-progress .now { background: var(--accent); }
+.dd-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px 16px; text-align: center; }
+.dd-word { font-size: clamp(2rem, 9vw, 2.8rem); font-weight: 800; line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+.dd-en { color: var(--muted); margin: 6px 0 0; }
+.dd-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.dd-choices button { border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 16px 4px; font-size: 1.3rem; font-weight: 800; color: var(--ink); }
+.dd-choices button.right { background: var(--hit); border-color: var(--hit); color: #fff; opacity: 1; }
+.dd-choices button.wrong { background: #C2410C; border-color: #C2410C; color: #fff; opacity: 1; }
+.dd-feedback { min-height: 1.6em; margin: 12px 0 0; font-weight: 700; text-align: center; }
+.dd-review { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; }
+.dd-review li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 8px; background: var(--paper); }
+.dd-review li.miss { outline: 2px solid #C2410C; }
+.dd-review .en { color: var(--muted); text-align: right; }
+.icon-dp { background: var(--g1); }
 
 /* Home */
 body.is-home main { max-width: 940px; }
@@ -294,6 +312,15 @@ body.is-home main { max-width: 940px; }
             <span class="foot"><span class="play-pill">Play</span><span class="status" id="status-cn"></span></span>
           </span>
         </button>
+        <button class="game-card" data-open="dp">
+          <span class="icon icon-dp" aria-hidden="true"><svg viewBox="0 0 40 40"><text x="20" y="17" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="11" fill="#1A1D2E">der</text><text x="20" y="28" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="11" fill="#1A1D2E">die</text><text x="20" y="39" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="11" fill="#1A1D2E">das</text></svg></span>
+          <span>
+            <span class="name">Dictée+</span>
+            <span class="subject">GCSE German (AQA)</span>
+            <span class="desc">Der, die or das? Pick the right gender for ten nouns from the GCSE vocabulary list.</span>
+            <span class="foot"><span class="play-pill">Play</span><span class="status" id="status-dp"></span></span>
+          </span>
+        </button>
       </div>
       <aside class="qr-panel">
         <h3>Play along</h3>
@@ -311,6 +338,7 @@ body.is-home main { max-width: 940px; }
     <button role="tab" id="tab-tl" aria-controls="panel-tl" aria-selected="true">Timeline</button>
     <button role="tab" id="tab-dc" aria-controls="panel-dc" aria-selected="false">Dictée</button>
     <button role="tab" id="tab-cn" aria-controls="panel-cn" aria-selected="false">Connections</button>
+    <button role="tab" id="tab-dp" aria-controls="panel-dp" aria-selected="false">Dictée+</button>
   </div>
 
   <!-- TIMELINE -->
@@ -388,6 +416,40 @@ body.is-home main { max-width: 940px; }
     </div>
   </section>
 
+  <!-- DICTÉE+ -->
+  <section id="panel-dp" role="tabpanel" aria-labelledby="tab-dp" hidden>
+    <h2>Dictée+: der, die, das</h2>
+    <p class="howto">Ten nouns from the AQA GCSE German vocabulary list. Pick the right article for each one. Take your time: there’s no clock, but your time is shown at the end.</p>
+    <div class="modes cn-modes" role="group" aria-label="Choose a tier">
+      <button data-dp="F">Foundation</button>
+      <button data-dp="H">Higher, double points</button>
+    </div>
+    <p class="hint" id="dp-points-info"></p>
+    <div class="dd-progress" id="dp-progress" aria-hidden="true"></div>
+    <div id="dp-play">
+      <div class="dd-card">
+        <p class="dd-word" id="dp-word" lang="de"></p>
+        <p class="dd-en" id="dp-en"></p>
+      </div>
+      <div class="dd-choices" id="dp-choices">
+        <button data-g="m" lang="de">der</button>
+        <button data-g="f" lang="de">die</button>
+        <button data-g="n" lang="de">das</button>
+      </div>
+      <p class="dd-feedback" id="dp-feedback" role="status"></p>
+      <div class="row" style="justify-content:center">
+        <button class="secondary" id="dp-hear">🔊 Hear it</button>
+        <button class="primary" id="dp-next" hidden>Next</button>
+      </div>
+    </div>
+    <div class="result" id="dp-result" hidden>
+      <p id="dp-result-text"></p>
+      <button class="secondary" id="dp-share">Copy result</button>
+      <button class="secondary" id="dp-practice">Extra practice (not scored)</button>
+      <span class="hint" id="dp-share-note"></span>
+      <ul class="dd-review" id="dp-review"></ul>
+    </div>
+  </section>
   </div>
 
   <footer>
@@ -395,9 +457,11 @@ body.is-home main { max-width: 940px; }
       <div class="stat"><b>Timeline</b><span id="st-tl"></span></div>
       <div class="stat"><b>Dictée</b><span id="st-dc"></span></div>
       <div class="stat"><b>Connections</b><span id="st-cn"></span></div>
+      <div class="stat"><b>Dictée+</b><span id="st-dp"></span></div>
     </div>
     <p>A new puzzle every day at midnight.</p>
     <p>Scores and streaks stay on this device. No logins, no accounts, no tracking.</p>
+    <p>Dictée+ nouns, genders and meanings are taken from Appendix 2 of the AQA GCSE German (8662) specification.</p>
     <p>This is a demonstration, not a school-supported tool, and it may be taken down at any time.</p>
   </footer>
 </main>
@@ -605,6 +669,11 @@ const CONNECTIONS = {
   ]
 };
 
+/* DICTÉE+: nouns from Appendix 2 of the AQA GCSE German (8662) specification.
+   Format: gender|noun|meaning, separated by semicolons. m = der, f = die, n = das.
+   F = Foundation tier nouns, H = nouns that appear only in the Higher tier list. */
+const DP_NOUNS = {"F": "n|Jahr|year;n|Mal|time;m|Mensch|human being, person;n|Beispiel|example, instance;f|Zeit|time;f|Frau|woman, wife;m|Tag|day;m|Mann|man, husband;n|Kind|child;n|Land|land, country;n|Haus|house;f|Frage|question, query;f|Welt|world;n|Prozent|percent;f|Hand|hand;n|Ende|end, finish;n|Wort|word;f|Seite|side, page;f|Stadt|town, city;m|Euro|euro (unit of currency);f|Arbeit|work, job;n|Problem|problem;f|Mutter|mother;f|Woche|week;m|Weg|path, way;n|Auge|eye;m|Vater|father;n|Geld|money, cash;n|Paar|pair, couple;n|Recht|right, law;n|Wasser|water;m|Punkt|dot, point;m|Grund|reason, basis;m|Kopf|head;n|Bild|picture, image;m|Name|name;f|Aufgabe|task, exercise;f|Art|type, kind;f|Geschichte|history, story;m|Freund|friend;f|Stunde|hour, lesson;f|Zahl|number;n|Thema|topic, theme;n|Buch|book;m|Blick|look, view;m|Monat|month;f|Sache|thing, matter;n|Ziel|destination, goal;n|Essen|food, meal;f|Minute|minute;f|Nacht|night;m|Platz|place, room;n|Spiel|game, match;f|Familie|family;m|Preis|price, prize;m|Ort|place, town;m|Abend|evening;f|Stelle|place, job;n|Gesicht|face;f|Uhr|clock, watch;f|Person|person;m|Moment|moment, instant;f|Schule|school;n|Auto|car;f|Gruppe|group, band;n|Ding|thing, object;f|Tür|door;f|Möglichkeit|possibility, chance;m|Vergleich|comparison;n|System|system;f|Rolle|role, part;f|Straße|street, road;f|Angst|fear, anxiety;f|Stimme|voice, vote;m|Raum|room, space;f|Richtung|direction, way;f|Sprache|language, speech;f|Situation|situation;m|Anfang|beginning, start;n|Licht|light;f|Regel|rule;m|Kollege|colleague (m), co-worker (m);f|Kollegin|colleague (f), co-worker (f);f|Idee|idea;f|Energie|energy;n|Gefühl|feeling;f|Information|information;f|Zukunft|future;m|Text|text;m|Markt|market;f|Hilfe|help, assistance;f|Chemie|chemistry;f|Luft|air;m|Körper|body;f|Wohnung|apartment, flat;m|Film|film, movie;f|Musik|music;n|Stück|piece, play (theatre);n|Gespräch|conversation, talk;m|Kunde|customer (m), client (m);f|Kundin|customer (f), client (f);f|Menge|quantity, amount;f|Antwort|answer, reply;m|Arm|arm;m|Tisch|table;n|Herz|heart;m|Boden|ground, floor;m|Erfolg|success;f|Bank|bank, bench;m|Junge|boy;f|Polizei|police;f|Chance|chance, opportunity;f|Kunst|art;m|Schüler|pupil, school student (m);m|Fuß|foot;m|Krieg|war;m|Gast|guest (m), visitor;m|Kilometer|kilometre;f|Kultur|culture;m|Sohn|son;n|Mädchen|girl;n|Interesse|interest;n|Tier|animal;f|Erfahrung|experience;m|Morgen|morning;f|Ärztin|doctor (f);m|Arzt|doctor (m);m|Unterschied|difference;n|Foto|photo, photograph;m|Mitarbeiter|employee, co-worker;n|Glück|luck, good luck;f|Leistung|performance, achievement;f|Beziehung|relation, relationship;n|Bett|bed;f|Höhe|height, altitude;n|Zimmer|room;f|Zeitung|newspaper;n|Fenster|window;m|Zug|train;f|Firma|firm, company;n|Mittel|means, average;f|Tochter|daughter;m|Lehrer|teacher (m);f|Dame|lady;f|Bewegung|movement, motion;f|Mitte|middle, centre;m|Autor|author, writer;f|Größe|size, height;m|Bruder|brother;f|Reise|journey, trip;f|Natur|nature;n|Haar|hair;n|Geschäft|business, shop;n|Team|team;m|Sommer|summer;n|Hotel|hotel;n|Alter|age;f|Sicherheit|security, safety;f|Erde|earth, ground;f|Meinung|opinion, view;m|Künstler|artist, performer;f|Ordnung|order, tidiness;f|Wahl|choice, election;f|Region|region, area;n|Internet|internet;f|Nummer|number;f|Freiheit|freedom;m|Spieler|player;m|Hund|dog;f|Wand|wall;n|Feld|field, pitch;f|Sekunde|second;m|Brief|letter;n|Mitglied|member;f|Gefahr|danger, risk;f|Liebe|love;m|Beginn|beginning, start;n|Meer|sea, ocean;m|Mund|mouth;m|Fehler|mistake, error;f|Sonne|sun;n|Programm|program (IT), channel (TV);f|Temperatur|temperature;n|Bein|leg;n|Glas|glass;f|Sorge|worry, care;m|Himmel|sky, heaven;f|Kirche|church;m|Verein|association, club;m|Typ|bloke, guy;f|Literatur|literature;f|Nähe|vicinity, proximity;f|Linie|line, route (e.g. bus);f|Hälfte|half;m|Kontakt|contact;n|Interview|interview;m|Berg|mountain, hill;m|Sport|sport, PE;m|Plan|plan;n|Tor|goal, gate;n|Dorf|village;f|Klasse|class;f|Schwester|sister;m|Chef|boss;n|Risiko|risk, hazard;m|Vorteil|advantage, benefit;f|Ruhe|silence, peace;m|Traum|dream;m|Trainer|coach;m|Baum|tree;m|Student|student;f|Band|band, group (music);m|Wald|forest, wood;f|Insel|island;m|Beruf|occupation, job;f|Küche|kitchen, cuisine;m|Spaß|fun, joke;m|Roman|novel;m|Rücken|back;m|Wunsch|wish, desire;n|Museum|museum;f|Farbe|colour;n|Theater|theatre, drama;n|Ohr|ear;f|Mannschaft|team;m|Besuch|visit;f|Quelle|source, spring;n|Gebiet|region, area;m|Job|job;m|Wind|wind;f|Krankheit|illness, disease;m|Gang|corridor, hallway;f|Unterstützung|support;n|Zentrum|centre, middle;m|Schutz|protection, conservation;m|Garten|garden;n|Papier|paper;m|Partner|partner;f|Ausbildung|training, education;n|Schiff|ship;f|Vergangenheit|past;m|Winter|winter;m|Hintergrund|background;n|Bier|beer;f|Nachricht|news, message;n|Wochenende|weekend;m|Computer|computer;f|Technik|technology, technique;n|Blatt|sheet, leaf;m|Fußball|football, soccer;m|Nachbar|neighbour;m|Aspekt|aspect;m|Kaffee|coffee;m|Tourist|tourist;m|Club|club;f|Gewalt|violence, force;n|Publikum|audience, public;m|Besucher|visitor, guest;m|Lauf|course, run;m|Artikel|article;n|Ausland|foreign countries, abroad;n|Gebäude|building, buildings;n|Studium|study, studies;f|Lust|desire;m|Zuschauer|viewer, spectator;f|Bahn|train, railway;f|Aktivität|activity;m|Polizist|police officer;f|Pause|pause, break;n|Fernsehen|television;f|Wissenschaft|science;m|Nachmittag|afternoon;f|Umgebung|surroundings, neighbourhood;m|Fan|fan, supporter;f|Karte|card, ticket;m|Journalist|journalist;f|Runde|round, lap (sport);m|Wettbewerb|competition, contest;f|Kamera|camera;n|Pferd|horse;m|Alkohol|alcohol;f|Kommunikation|communication;m|Flughafen|airport;n|Krankenhaus|hospital;f|Schwierigkeit|difficulty;m|Kurs|course;m|Fahrer|driver;m|Bus|bus;f|Fahrt|drive, trip;m|Urlaub|holiday;n|Instrument|instrument;f|Gegend|area, region;f|Konsequenz|consequence;f|Mehrheit|majority;n|Telefon|telephone;m|Herbst|autumn;m|Keller|cellar, basement;f|Flasche|bottle;n|Bad|bath, bathroom;f|Tradition|tradition;m|Stuhl|chair;m|Ton|sound, tone;n|Büro|office;f|Umwelt|environment;f|Pflanze|plant;f|Landschaft|landscape, countryside;m|Arbeitsplatz|workplace, job;m|Schuh|shoe;m|Fluss|river;n|Handy|mobile phone;m|Vogel|bird;m|Schauspieler|actor;m|Alltag|daily routine, everyday life;n|Fahrzeug|vehicle;n|Fach|subject;n|Lied|song;m|Wein|wine;m|Schnee|snow;m|Muskel|muscle;n|Flugzeug|aeroplane, plane;m|Geburtstag|birthday;n|Kleid|dress;m|Ball|ball;n|Fleisch|meat, flesh;n|Restaurant|restaurant;f|Tasche|pocket, bag;m|Streit|argument, fight;f|Karriere|career;f|Zigarette|cigarette;m|Unterricht|lessons, classes;f|Tante|aunt;f|Prüfung|exam(ination), test;m|Onkel|uncle;f|Gesundheit|health;f|Rechnung|bill, calculation;n|Eis|ice, ice cream;n|Wetter|weather;n|Schloss|castle;f|Physik|physics;m|Teilnehmer|participant, entrant;f|Brücke|bridge;m|Fisch|fish;n|Video|video;m|Strand|beach, shore;f|Religion|religion;n|Viertel|quarter;n|Ei|egg;n|Kino|cinema, movies;m|Bahnhof|(railway) station;m|Direktor|headteacher, principal;n|Fest|festival, celebration;n|Training|training;n|Brot|bread;m|Hunger|hunger;m|Verkehr|traffic, transport;n|Fahrrad|bicycle;m|Park|park;f|Hose|trousers;f|Technologie|technology;f|Oma|grandma, grandmother;f|Katze|cat;f|Milch|milk;m|Nachteil|disadvantage;f|Ehe|marriage;f|Entschuldigung|apology, excuse;n|Konzert|concert;f|Sendung|programme;m|Verkäufer|shop assistant, sales person;n|Wohnzimmer|living room, lounge;m|Zucker|sugar;m|Star|celebrity, headliner;f|Freizeit|spare time, free time;n|Geschenk|gift, present;n|Frühstück|breakfast;f|Küste|coast, shore;n|Hemd|shirt;m|Mittag|noon, midday;m|Opa|grandpa, grandad;f|Party|party;f|Kleidung|clothes, outfit;f|Persönlichkeit|personality, celebrity;f|Note|mark, grade;m|Sänger|singer;n|Stadion|stadium;m|Supermarkt|supermarket;f|Hochzeit|wedding, marriage;f|Jacke|jacket;f|Droge|drug;f|Toilette|toilet;m|Frühling|spring;m|Rock|skirt, rock music;f|Biologie|biology;n|Gemüse|vegetables;f|Uniform|uniform;f|Wurst|sausage;m|Käse|cheese;m|Kuchen|cake;n|Zeugnis|report;m|Müll|rubbish, waste;m|Tempel|temple;n|Tennis|tennis;n|Ticket|ticket;m|Cousin|cousin (male);n|Obst|fruit;m|Basketball|basketball;m|Betreuer|carer, care worker;f|Cola|cola;f|Cousine|cousin (female);m|Durst|thirst;n|Einzelkind|only child;f|Erdkunde|geography;n|Fastfood|fast food;f|Fitness|fitness;n|Fitness-Studio|gym;n|Hähnchen|chicken;m|Imbiss|snack, refreshment;f|Kantine|canteen, cafeteria;f|Klassenarbeit|school test;f|Komödie|comedy;m|Krimi|thriller, detective story/film;n|Leben|life;n|Mobbing|bullying;f|Moschee|mosque;f|Feier|celebration, party;n|Recycling|recycling;f|Schülerin|pupil, school student (f);f|Seifenoper|soap opera, series;f|Speisekarte|menu;f|Synagoge|synagogue;m|Veganer|vegan;m|Vegetarier|vegetarian", "H": "m|Fall|fall, case;n|Unternehmen|company, firm;m|Wert|value, worth;f|Lösung|solution, answer;m|Bereich|area, region;f|Entwicklung|development;f|Gesellschaft|society, company;m|Sinn|sense, meaning;n|Ergebnis|result, outcome;m|Flüchtling|refugee;n|Produkt|product;f|Folge|result, consequence;m|Satz|sentence, phrase;f|Verbindung|connection, link;f|Entscheidung|decision;f|Kraft|strength, power;f|Weise|way, manner;f|Bedeutung|meaning, significance;n|Jahrhundert|century;f|Regierung|rule, government;m|Tod|death;f|Lage|situation, location;m|Druck|pressure, stress;n|Gesetz|law;m|Gedanke|thought, idea;m|Patient|patient;f|Bedingung|condition, stipulation;n|Werk|work, plant;m|Bürger|citizen;f|Wirtschaft|economy, commerce;f|Einführung|introduction;n|Angebot|offer, supply;n|Projekt|project;m|Zustand|condition, state;f|Reihe|row, line;m|Stoff|material, substance;f|Rede|speech, talk;f|Studie|study, survey;m|Versuch|attempt, experiment;f|Eigenschaft|quality, characteristic;f|Methode|method, technique;f|Bildung|education, learning;n|Blut|blood;f|Anzahl|number (count, amount);f|Veränderung|change;m|Kampf|fight, struggle;m|Einfluss|influence;f|Vorstellung|idea, introduction;m|Faktor|factor;f|Erinnerung|memory, reminder;m|Ausdruck|term, expression;n|Protein|protein;f|Kritik|criticism, review;n|Opfer|sacrifice, victim;m|Titel|title;m|Eindruck|impression, effect;f|Diskussion|discussion, debate;f|Bevölkerung|population, people;m|Finger|finger;f|Schulter|shoulder;m|Schluss|end, conclusion;n|Volk|people;m|Inhalt|content, plot;n|Ereignis|event, occurrence;m|Rest|rest, remainder;m|König|king;f|Hoffnung|hope;f|Verantwortung|responsibility;f|Organisation|organisation;m|Zeitpunkt|moment, (point in) time;f|Haut|skin;f|Generation|generation;n|Zeichen|sign, symbol;f|Wahrheit|truth;m|Haushalt|household, budget;m|Gegensatz|opposite, contrast;f|Tat|deed, action;f|Erklärung|explanation;n|Konzept|concept, idea;f|Herausforderung|challenge;m|Bericht|report, record;m|Rand|edge;f|Geschwindigkeit|speed;f|Maschine|machine;m|Effekt|effect;f|Nase|nose;f|Freude|joy, pleasure;n|Gericht|dish;f|Zusammenarbeit|cooperation, teamwork;f|Fähigkeit|ability, capability;n|Netz|net, network;f|Änderung|change, modification;f|Ursache|cause, reason;f|Ahnung|idea, suspicion;f|Bundesregierung|federal government;f|Szene|scene;f|Ecke|corner;f|Wirklichkeit|reality, truth;m|Konflikt|conflict, dispute;m|Hof|yard;f|Übung|exercise, practice;f|Bühne|stage;m|Schaden|damage, harm;f|Öffentlichkeit|public;n|Gegenteil|opposite;f|Krise|crisis;m|Schmerz|pain, ache;m|Zweifel|doubt;f|Suche|search;f|Tatsache|fact;m|Wissenschaftler|scientist;m|Gegner|opponent, competitor;m|Leser|reader;f|Kenntnis|knowledge;f|Bäuerin|farmer (f);m|Bauer|farmer (m);n|Feuer|fire, bonfire;n|Verständnis|understanding, sympathy;f|Schuld|guilt, blame;f|Ausstellung|exhibition, show;m|Bau|construction, building;m|Bürgermeister|mayor;m|Zweck|purpose, aim;m|Vorschlag|suggestion, proposal;f|Spannung|suspense, tension;m|Fortschritt|progress;n|Gerät|tool, piece of equipment;f|Gelegenheit|opportunity, chance;f|Mauer|wall;f|Beschreibung|description;f|Tätigkeit|activity, work;m|Laden|shop;m|Stern|star;f|Alternative|alternative;f|Hauptstadt|capital city;f|Stimmung|mood, atmosphere;f|Industrie|industry;f|Liste|list;n|Dach|roof;f|Anlage|facility, complex;m|Zahn|tooth;f|Anwältin|lawyer (f), solicitor;m|Anwalt|lawyer (m), solicitor;m|Abschluss|school leaving certificate, degree;f|Veranstaltung|event, performance;f|Gegenwart|present;m|Unfall|accident, crash;m|Charakter|character;f|Lehre|apprenticeship;f|Arbeitslosigkeit|unemployment;f|Geburt|birth;n|Boot|boat;f|Jugend|youth;m|Bauch|belly;f|Umfrage|survey;m|Schlüssel|key;m|Termin|appointment, date;m|Flug|flight;m|Lohn|wage, pay;n|Medikament|medicine;m|Einwohner|inhabitant, resident;f|Serie|series;n|Vorbild|role model, example;f|Werbung|advertising, advert(isement);m|Arbeitnehmer|employee, worker;m|Austausch|exchange, replacement;f|Ernährung|food, diet;m|Arbeitgeber|employer;n|Zelt|tent;n|Gehalt|salary, pay;n|Gymnasium|grammar school;n|Klima|climate;n|Abitur|school leaving exam, A levels;m|Lärm|noise;m|Aufenthalt|stay, residence;n|Getränk|drink;f|Fabrik|factory;f|Mode|fashion;m|Ausflug|excursion, trip;m|Klimawandel|climate change;n|Elektroauto|electric car, electric vehicle;f|Brille|glasses, pair of glasses;n|Feuerwerk|fireworks;f|Grundschule|primary school;f|Oberstufe|sixth form;f|Straßenbahn|tram;f|Tätowierung|tattoo, tattooing;f|Turnhalle|gymnasium;n|Vorstellungsgespräch|job interview"};
+
 /* =========================================================
    SET-UP
    ========================================================= */
@@ -660,7 +729,7 @@ function formatYear(y, approx) {
 /* ---------- Stats ---------- */
 function getStats() {
   const s = store.get("hd-stats", {});
-  ["timeline", "dictee", "connections"].forEach(g => { if (!s[g]) s[g] = { points: 0, streak: 0, last: 0 }; });
+  ["timeline", "dictee", "connections", "dicteeplus"].forEach(g => { if (!s[g]) s[g] = { points: 0, streak: 0, last: 0 }; });
   return s;
 }
 function recordResult(game, won, pts) {
@@ -681,6 +750,7 @@ function renderStats() {
   $("#st-tl").textContent = line(s.timeline);
   $("#st-dc").textContent = line(s.dictee);
   $("#st-cn").textContent = line(s.connections);
+  $("#st-dp").textContent = line(s.dicteeplus);
 }
 
 async function copyText(text, noteEl) {
@@ -1092,9 +1162,152 @@ $("#cn-share").addEventListener("click", () => {
 });
 
 /* =========================================================
+   DICTÉE+ (der, die, das)
+   ========================================================= */
+const DP_COUNT = 10;
+const ART = { m: "der", f: "die", n: "das" };
+const DP_LIST = {};
+Object.keys(DP_NOUNS).forEach(t => {
+  DP_LIST[t] = DP_NOUNS[t].split(";").map(r => { const [g, w, en] = r.split("|"); return { g, w, en }; });
+});
+let dpTier = store.get("hd-dp-tier", "F");
+if (!DP_LIST[dpTier]) dpTier = "F";
+let dpKey, dp, dpPractice = false, dpAnswered = false;
+
+function dpNewRound(practice) {
+  const r = practice ? Math.random : rng(DAY * 97 + (dpTier === "H" ? 13 : 3));
+  const items = shuffle(DP_LIST[dpTier], r).slice(0, DP_COUNT).map(x => x.w);
+  return { items, answers: [], start: null, time: 0, done: false };
+}
+function dpWord(w) { return DP_LIST[dpTier].find(x => x.w === w); }
+function dpPointsFor(score) { return score * 6 * (dpTier === "H" ? 2 : 1); }
+
+function loadDp() {
+  dpPractice = false;
+  dpKey = `hd-dp-${DAY}-${dpTier}`;
+  dp = store.get(dpKey, null) || dpNewRound(false);
+  if (dp.answers.length >= DP_COUNT) dp.done = true;
+  dpAnswered = false;
+  $("#dp-share-note").textContent = "";
+  renderDp();
+}
+function renderDp() {
+  document.querySelectorAll("[data-dp]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.dp === dpTier)));
+  $("#dp-points-info").textContent = dpPractice
+    ? "Extra practice: ten random nouns, not scored."
+    : (dpTier === "H" ? "Higher: nouns only on the Higher list. Up to 120 points." : "Foundation: up to 60 points.");
+
+  const prog = $("#dp-progress");
+  prog.innerHTML = "";
+  dp.items.forEach((w, i) => {
+    const sp = document.createElement("span");
+    const a = dp.answers[i];
+    sp.className = a === undefined ? (i === dp.answers.length && !dp.done ? "now" : "") : (a === dpWord(w).g ? "hit" : "miss");
+    prog.appendChild(sp);
+  });
+
+  $("#dp-play").hidden = dp.done;
+  $("#dp-result").hidden = !dp.done;
+  if (!dp.done) {
+    const idx = dpAnswered ? dp.answers.length - 1 : dp.answers.length;
+    const item = dpWord(dp.items[idx]);
+    $("#dp-word").textContent = dpAnswered ? `${ART[item.g]} ${item.w}` : item.w;
+    $("#dp-en").textContent = item.en;
+    document.querySelectorAll("#dp-choices button").forEach(b => {
+      b.disabled = dpAnswered;
+      b.classList.remove("right", "wrong");
+      if (dpAnswered) {
+        if (b.dataset.g === item.g) b.classList.add("right");
+        else if (b.dataset.g === dp.answers[idx]) b.classList.add("wrong");
+      }
+    });
+    $("#dp-next").hidden = !dpAnswered;
+    $("#dp-next").textContent = dp.answers.length === DP_COUNT ? "See results" : "Next";
+    if (!dpAnswered) $("#dp-feedback").textContent = "";
+  } else {
+    const score = dp.answers.filter((a, i) => a === dpWord(dp.items[i]).g).length;
+    const strong = document.createElement("strong");
+    const secs = Math.round(dp.time / 1000);
+    strong.textContent = dpPractice
+      ? `Practice: ${score}/${DP_COUNT} in ${secs} seconds.`
+      : `${score}/${DP_COUNT} in ${secs} seconds. +${dpPointsFor(score)} points`;
+    $("#dp-result-text").innerHTML = "";
+    $("#dp-result-text").appendChild(strong);
+    $("#dp-share").hidden = dpPractice;
+    const rev = $("#dp-review");
+    rev.innerHTML = "";
+    dp.items.forEach((w, i) => {
+      const it = dpWord(w);
+      const li = document.createElement("li");
+      if (dp.answers[i] !== it.g) li.className = "miss";
+      const de = document.createElement("span"); de.lang = "de";
+      de.textContent = `${dp.answers[i] === it.g ? "✓" : "✗"} ${ART[it.g]} ${it.w}`;
+      const en = document.createElement("span"); en.className = "en"; en.textContent = it.en;
+      li.append(de, en);
+      rev.appendChild(li);
+    });
+  }
+}
+function dpAnswer(g) {
+  if (dp.done || dpAnswered) return;
+  if (!dp.start) dp.start = Date.now();
+  const item = dpWord(dp.items[dp.answers.length]);
+  dp.answers.push(g);
+  dpAnswered = true;
+  $("#dp-feedback").textContent = g === item.g ? "Richtig!" : `Not quite: it’s ${ART[item.g]} ${item.w}.`;
+  if (dp.answers.length === DP_COUNT) {
+    dp.time = Date.now() - dp.start;
+    dp.done = true;
+    if (!dpPractice) {
+      const score = dp.answers.filter((a, i) => a === dpWord(dp.items[i]).g).length;
+      recordResult("dicteeplus", score >= 1, dpPointsFor(score));
+      store.set(dpKey, dp);
+    }
+    dp.done = false; // stay on the last card until "See results"
+  } else if (!dpPractice) {
+    store.set(dpKey, dp);
+  }
+  renderDp();
+}
+document.querySelectorAll("#dp-choices button").forEach(b => b.addEventListener("click", () => dpAnswer(b.dataset.g)));
+$("#dp-next").addEventListener("click", () => {
+  dpAnswered = false;
+  if (dp.answers.length === DP_COUNT) dp.done = true;
+  renderDp();
+});
+document.addEventListener("keydown", e => {
+  if ($("#panel-dp").hidden || $("#game-view").hidden) return;
+  const k = { "1": "m", "2": "f", "3": "n" }[e.key];
+  if (k) dpAnswer(k);
+  else if (e.key === "Enter" && dpAnswered) $("#dp-next").click();
+});
+$("#dp-hear").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) { $("#dp-feedback").textContent = "This browser can’t read words aloud."; return; }
+  const idx = dpAnswered || dp.done ? dp.answers.length - 1 : dp.answers.length;
+  const item = dpWord(dp.items[Math.max(0, Math.min(idx, DP_COUNT - 1))]);
+  const de = voices.filter(v => v.lang.replace("_", "-").toLowerCase().startsWith("de"));
+  const u = new SpeechSynthesisUtterance(dpAnswered ? `${ART[item.g]} ${item.w}` : item.w);
+  u.lang = "de-DE"; const v = de.find(x => x.localService) || de[0]; if (v) u.voice = v; u.rate = 0.85;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+});
+$("#dp-practice").addEventListener("click", () => {
+  dpPractice = true; dp = dpNewRound(true); dpAnswered = false;
+  $("#dp-share-note").textContent = "";
+  renderDp();
+});
+document.querySelectorAll("[data-dp]").forEach(b => b.addEventListener("click", () => {
+  dpTier = b.dataset.dp; store.set("hd-dp-tier", dpTier); loadDp();
+}));
+$("#dp-share").addEventListener("click", () => {
+  const score = dp.answers.filter((a, i) => a === dpWord(dp.items[i]).g).length;
+  const grid = dp.answers.map((a, i) => a === dpWord(dp.items[i]).g ? "🟩" : "🟥").join("");
+  copyText(`Highfields Daily: Dictée+ #${DAY} (${dpTier === "H" ? "Higher" : "Foundation"})\n${score}/${DP_COUNT} in ${Math.round(dp.time / 1000)}s\n${grid}`, $("#dp-share-note"));
+});
+
+/* =========================================================
    TABS AND START-UP
    ========================================================= */
-const TABS = ["tl", "dc", "cn"];
+const TABS = ["tl", "dc", "cn", "dp"];
 function showTab(which) {
   if (!TABS.includes(which)) which = "tl";
   TABS.forEach(t => {
@@ -1103,7 +1316,7 @@ function showTab(which) {
   });
   store.set("hd-tab", which);
 }
-const HASH = { tl: "timeline", dc: "dictee", cn: "connections" };
+const HASH = { tl: "timeline", dc: "dictee", cn: "connections", dp: "dicteeplus" };
 TABS.forEach(t => $("#tab-" + t).addEventListener("click", () => { location.hash = HASH[t]; }));
 
 /* Home screen and simple links: #timeline, #dictee, #connections */
@@ -1115,6 +1328,8 @@ function homeStatus() {
   $("#status-dc").textContent = dcDone ? `${dcDone} of 4 played today` : "Not played today";
   const cnDone = ["standard", "expert"].filter(m => (store.get(`hd-cn-${DAY}-${m}`, {}) || {}).done).length;
   $("#status-cn").textContent = cnDone ? `${cnDone} of 2 played today` : "Not played today";
+  const dpDone = ["F", "H"].filter(t => (store.get(`hd-dp-${DAY}-${t}`, {}) || {}).done).length;
+  $("#status-dp").textContent = dpDone ? `${dpDone} of 2 played today` : "Not played today";
 }
 function route() {
   const t = Object.keys(HASH).find(k => "#" + HASH[k] === location.hash);
@@ -1141,6 +1356,7 @@ if (PREVIEW) {
 renderTimeline();
 loadDictee();
 loadCn();
+loadDp();
 renderStats();
 route();
 </script>
