@@ -224,6 +224,16 @@ footer p { margin: 0 0 6px; }
 .dd-review .en { color: var(--muted); text-align: right; }
 .icon-dp { background: var(--g1); }
 
+.dp-games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.dp-games button { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 9px 4px; font-weight: 700; font-size: clamp(.8rem, 3.4vw, .98rem); }
+.dp-games button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.mc-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.mc-options button { border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 14px 8px; font-weight: 700; color: var(--ink); min-height: 64px; }
+.mc-options button.right { background: var(--hit); border-color: var(--hit); color: #fff; opacity: 1; }
+.mc-options button.wrong { background: #C2410C; border-color: #C2410C; color: #fff; opacity: 1; }
+.sp-board { display: grid; gap: 5px; margin: 14px auto; }
+.sp-type { font-size: .85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 4px; }
+
 /* Home */
 body.is-home main { max-width: 940px; }
 .home-intro { max-width: 62ch; margin-bottom: 22px; }
@@ -317,7 +327,7 @@ body.is-home main { max-width: 940px; }
           <span>
             <span class="name">Dictée+</span>
             <span class="subject">GCSE German (AQA)</span>
-            <span class="desc">Der, die or das? Pick the right gender for ten nouns from the GCSE vocabulary list.</span>
+            <span class="desc">Three games using the AQA GCSE vocabulary list: der, die or das; spell it; and what does it mean?</span>
             <span class="foot"><span class="play-pill">Play</span><span class="status" id="status-dp"></span></span>
           </span>
         </button>
@@ -418,13 +428,19 @@ body.is-home main { max-width: 940px; }
 
   <!-- DICTÉE+ -->
   <section id="panel-dp" role="tabpanel" aria-labelledby="tab-dp" hidden>
-    <h2>Dictée+: der, die, das</h2>
-    <p class="howto">Ten nouns from the AQA GCSE German vocabulary list. Pick the right article for each one. Take your time: there’s no clock, but your time is shown at the end.</p>
+    <h2>Dictée+: GCSE German</h2>
+    <p class="howto" id="dp-howto"></p>
+    <div class="dp-games" role="group" aria-label="Choose a game">
+      <button data-dpg="gender">Der, die, das</button>
+      <button data-dpg="spell">Spell it</button>
+      <button data-dpg="mean">What does it mean?</button>
+    </div>
     <div class="modes cn-modes" role="group" aria-label="Choose a tier">
       <button data-dp="F">Foundation</button>
       <button data-dp="H">Higher, double points</button>
     </div>
     <p class="hint" id="dp-points-info"></p>
+    <div id="dp-gender-wrap">
     <div class="dd-progress" id="dp-progress" aria-hidden="true"></div>
     <div id="dp-play">
       <div class="dd-card">
@@ -449,6 +465,58 @@ body.is-home main { max-width: 940px; }
       <span class="hint" id="dp-share-note"></span>
       <ul class="dd-review" id="dp-review"></ul>
     </div>
+    </div>
+
+    <div id="sp-wrap" hidden>
+      <div class="dd-progress" id="sp-progress" aria-hidden="true"></div>
+      <div id="sp-play">
+        <div class="listen">
+          <button class="primary" id="sp-hear">▶ Hear the word</button>
+          <button class="secondary" id="sp-slow">Slow</button>
+        </div>
+        <p class="sp-type" id="sp-type"></p>
+        <div class="sp-board" id="sp-board" aria-label="Your tries"></div>
+        <div id="sp-entry">
+          <div class="entry">
+            <input id="sp-input" type="text" lang="de" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the German word you hear">
+            <button class="primary" id="sp-check">Check</button>
+          </div>
+          <div class="accents" id="sp-accents" aria-label="German letters"></div>
+        </div>
+        <p class="dd-feedback" id="sp-feedback" role="status"></p>
+        <div class="row" style="justify-content:center"><button class="primary" id="sp-next" hidden>Next</button></div>
+      </div>
+      <div class="result" id="sp-result" hidden>
+        <p id="sp-result-text"></p>
+        <button class="secondary" id="sp-share">Copy result</button>
+        <button class="secondary" id="sp-practice">Extra practice (not scored)</button>
+        <span class="hint" id="sp-share-note"></span>
+        <ul class="dd-review" id="sp-review"></ul>
+      </div>
+    </div>
+
+    <div id="mc-wrap" hidden>
+      <div class="dd-progress" id="mc-progress" aria-hidden="true"></div>
+      <div id="mc-play">
+        <div class="dd-card">
+          <p class="sp-type" id="mc-type"></p>
+          <p class="dd-word" id="mc-word" lang="de"></p>
+        </div>
+        <div class="mc-options" id="mc-options"></div>
+        <p class="dd-feedback" id="mc-feedback" role="status"></p>
+        <div class="row" style="justify-content:center">
+          <button class="secondary" id="mc-hear">🔊 Hear it</button>
+          <button class="primary" id="mc-next" hidden>Next</button>
+        </div>
+      </div>
+      <div class="result" id="mc-result" hidden>
+        <p id="mc-result-text"></p>
+        <button class="secondary" id="mc-share">Copy result</button>
+        <button class="secondary" id="mc-practice">Extra practice (not scored)</button>
+        <span class="hint" id="mc-share-note"></span>
+        <ul class="dd-review" id="mc-review"></ul>
+      </div>
+    </div>
   </section>
   </div>
 
@@ -461,7 +529,7 @@ body.is-home main { max-width: 940px; }
     </div>
     <p>A new puzzle every day at midnight.</p>
     <p>Scores and streaks stay on this device. No logins, no accounts, no tracking.</p>
-    <p>Dictée+ nouns, genders and meanings are taken from Appendix 2 of the AQA GCSE German (8662) specification.</p>
+    <p>Dictée+ words, genders and meanings are taken from Appendix 2 of the AQA GCSE German (8662) specification.</p>
     <p>This is a demonstration, not a school-supported tool, and it may be taken down at any time.</p>
   </footer>
 </main>
@@ -673,6 +741,11 @@ const CONNECTIONS = {
    Format: gender|noun|meaning, separated by semicolons. m = der, f = die, n = das.
    F = Foundation tier nouns, H = nouns that appear only in the Higher tier list. */
 const DP_NOUNS = {"F": "n|Jahr|year;n|Mal|time;m|Mensch|human being, person;n|Beispiel|example, instance;f|Zeit|time;f|Frau|woman, wife;m|Tag|day;m|Mann|man, husband;n|Kind|child;n|Land|land, country;n|Haus|house;f|Frage|question, query;f|Welt|world;n|Prozent|percent;f|Hand|hand;n|Ende|end, finish;n|Wort|word;f|Seite|side, page;f|Stadt|town, city;m|Euro|euro (unit of currency);f|Arbeit|work, job;n|Problem|problem;f|Mutter|mother;f|Woche|week;m|Weg|path, way;n|Auge|eye;m|Vater|father;n|Geld|money, cash;n|Paar|pair, couple;n|Recht|right, law;n|Wasser|water;m|Punkt|dot, point;m|Grund|reason, basis;m|Kopf|head;n|Bild|picture, image;m|Name|name;f|Aufgabe|task, exercise;f|Art|type, kind;f|Geschichte|history, story;m|Freund|friend;f|Stunde|hour, lesson;f|Zahl|number;n|Thema|topic, theme;n|Buch|book;m|Blick|look, view;m|Monat|month;f|Sache|thing, matter;n|Ziel|destination, goal;n|Essen|food, meal;f|Minute|minute;f|Nacht|night;m|Platz|place, room;n|Spiel|game, match;f|Familie|family;m|Preis|price, prize;m|Ort|place, town;m|Abend|evening;f|Stelle|place, job;n|Gesicht|face;f|Uhr|clock, watch;f|Person|person;m|Moment|moment, instant;f|Schule|school;n|Auto|car;f|Gruppe|group, band;n|Ding|thing, object;f|Tür|door;f|Möglichkeit|possibility, chance;m|Vergleich|comparison;n|System|system;f|Rolle|role, part;f|Straße|street, road;f|Angst|fear, anxiety;f|Stimme|voice, vote;m|Raum|room, space;f|Richtung|direction, way;f|Sprache|language, speech;f|Situation|situation;m|Anfang|beginning, start;n|Licht|light;f|Regel|rule;m|Kollege|colleague (m), co-worker (m);f|Kollegin|colleague (f), co-worker (f);f|Idee|idea;f|Energie|energy;n|Gefühl|feeling;f|Information|information;f|Zukunft|future;m|Text|text;m|Markt|market;f|Hilfe|help, assistance;f|Chemie|chemistry;f|Luft|air;m|Körper|body;f|Wohnung|apartment, flat;m|Film|film, movie;f|Musik|music;n|Stück|piece, play (theatre);n|Gespräch|conversation, talk;m|Kunde|customer (m), client (m);f|Kundin|customer (f), client (f);f|Menge|quantity, amount;f|Antwort|answer, reply;m|Arm|arm;m|Tisch|table;n|Herz|heart;m|Boden|ground, floor;m|Erfolg|success;f|Bank|bank, bench;m|Junge|boy;f|Polizei|police;f|Chance|chance, opportunity;f|Kunst|art;m|Schüler|pupil, school student (m);m|Fuß|foot;m|Krieg|war;m|Gast|guest (m), visitor;m|Kilometer|kilometre;f|Kultur|culture;m|Sohn|son;n|Mädchen|girl;n|Interesse|interest;n|Tier|animal;f|Erfahrung|experience;m|Morgen|morning;f|Ärztin|doctor (f);m|Arzt|doctor (m);m|Unterschied|difference;n|Foto|photo, photograph;m|Mitarbeiter|employee, co-worker;n|Glück|luck, good luck;f|Leistung|performance, achievement;f|Beziehung|relation, relationship;n|Bett|bed;f|Höhe|height, altitude;n|Zimmer|room;f|Zeitung|newspaper;n|Fenster|window;m|Zug|train;f|Firma|firm, company;n|Mittel|means, average;f|Tochter|daughter;m|Lehrer|teacher (m);f|Dame|lady;f|Bewegung|movement, motion;f|Mitte|middle, centre;m|Autor|author, writer;f|Größe|size, height;m|Bruder|brother;f|Reise|journey, trip;f|Natur|nature;n|Haar|hair;n|Geschäft|business, shop;n|Team|team;m|Sommer|summer;n|Hotel|hotel;n|Alter|age;f|Sicherheit|security, safety;f|Erde|earth, ground;f|Meinung|opinion, view;m|Künstler|artist, performer;f|Ordnung|order, tidiness;f|Wahl|choice, election;f|Region|region, area;n|Internet|internet;f|Nummer|number;f|Freiheit|freedom;m|Spieler|player;m|Hund|dog;f|Wand|wall;n|Feld|field, pitch;f|Sekunde|second;m|Brief|letter;n|Mitglied|member;f|Gefahr|danger, risk;f|Liebe|love;m|Beginn|beginning, start;n|Meer|sea, ocean;m|Mund|mouth;m|Fehler|mistake, error;f|Sonne|sun;n|Programm|program (IT), channel (TV);f|Temperatur|temperature;n|Bein|leg;n|Glas|glass;f|Sorge|worry, care;m|Himmel|sky, heaven;f|Kirche|church;m|Verein|association, club;m|Typ|bloke, guy;f|Literatur|literature;f|Nähe|vicinity, proximity;f|Linie|line, route (e.g. bus);f|Hälfte|half;m|Kontakt|contact;n|Interview|interview;m|Berg|mountain, hill;m|Sport|sport, PE;m|Plan|plan;n|Tor|goal, gate;n|Dorf|village;f|Klasse|class;f|Schwester|sister;m|Chef|boss;n|Risiko|risk, hazard;m|Vorteil|advantage, benefit;f|Ruhe|silence, peace;m|Traum|dream;m|Trainer|coach;m|Baum|tree;m|Student|student;f|Band|band, group (music);m|Wald|forest, wood;f|Insel|island;m|Beruf|occupation, job;f|Küche|kitchen, cuisine;m|Spaß|fun, joke;m|Roman|novel;m|Rücken|back;m|Wunsch|wish, desire;n|Museum|museum;f|Farbe|colour;n|Theater|theatre, drama;n|Ohr|ear;f|Mannschaft|team;m|Besuch|visit;f|Quelle|source, spring;n|Gebiet|region, area;m|Job|job;m|Wind|wind;f|Krankheit|illness, disease;m|Gang|corridor, hallway;f|Unterstützung|support;n|Zentrum|centre, middle;m|Schutz|protection, conservation;m|Garten|garden;n|Papier|paper;m|Partner|partner;f|Ausbildung|training, education;n|Schiff|ship;f|Vergangenheit|past;m|Winter|winter;m|Hintergrund|background;n|Bier|beer;f|Nachricht|news, message;n|Wochenende|weekend;m|Computer|computer;f|Technik|technology, technique;n|Blatt|sheet, leaf;m|Fußball|football, soccer;m|Nachbar|neighbour;m|Aspekt|aspect;m|Kaffee|coffee;m|Tourist|tourist;m|Club|club;f|Gewalt|violence, force;n|Publikum|audience, public;m|Besucher|visitor, guest;m|Lauf|course, run;m|Artikel|article;n|Ausland|foreign countries, abroad;n|Gebäude|building, buildings;n|Studium|study, studies;f|Lust|desire;m|Zuschauer|viewer, spectator;f|Bahn|train, railway;f|Aktivität|activity;m|Polizist|police officer;f|Pause|pause, break;n|Fernsehen|television;f|Wissenschaft|science;m|Nachmittag|afternoon;f|Umgebung|surroundings, neighbourhood;m|Fan|fan, supporter;f|Karte|card, ticket;m|Journalist|journalist;f|Runde|round, lap (sport);m|Wettbewerb|competition, contest;f|Kamera|camera;n|Pferd|horse;m|Alkohol|alcohol;f|Kommunikation|communication;m|Flughafen|airport;n|Krankenhaus|hospital;f|Schwierigkeit|difficulty;m|Kurs|course;m|Fahrer|driver;m|Bus|bus;f|Fahrt|drive, trip;m|Urlaub|holiday;n|Instrument|instrument;f|Gegend|area, region;f|Konsequenz|consequence;f|Mehrheit|majority;n|Telefon|telephone;m|Herbst|autumn;m|Keller|cellar, basement;f|Flasche|bottle;n|Bad|bath, bathroom;f|Tradition|tradition;m|Stuhl|chair;m|Ton|sound, tone;n|Büro|office;f|Umwelt|environment;f|Pflanze|plant;f|Landschaft|landscape, countryside;m|Arbeitsplatz|workplace, job;m|Schuh|shoe;m|Fluss|river;n|Handy|mobile phone;m|Vogel|bird;m|Schauspieler|actor;m|Alltag|daily routine, everyday life;n|Fahrzeug|vehicle;n|Fach|subject;n|Lied|song;m|Wein|wine;m|Schnee|snow;m|Muskel|muscle;n|Flugzeug|aeroplane, plane;m|Geburtstag|birthday;n|Kleid|dress;m|Ball|ball;n|Fleisch|meat, flesh;n|Restaurant|restaurant;f|Tasche|pocket, bag;m|Streit|argument, fight;f|Karriere|career;f|Zigarette|cigarette;m|Unterricht|lessons, classes;f|Tante|aunt;f|Prüfung|exam(ination), test;m|Onkel|uncle;f|Gesundheit|health;f|Rechnung|bill, calculation;n|Eis|ice, ice cream;n|Wetter|weather;n|Schloss|castle;f|Physik|physics;m|Teilnehmer|participant, entrant;f|Brücke|bridge;m|Fisch|fish;n|Video|video;m|Strand|beach, shore;f|Religion|religion;n|Viertel|quarter;n|Ei|egg;n|Kino|cinema, movies;m|Bahnhof|(railway) station;m|Direktor|headteacher, principal;n|Fest|festival, celebration;n|Training|training;n|Brot|bread;m|Hunger|hunger;m|Verkehr|traffic, transport;n|Fahrrad|bicycle;m|Park|park;f|Hose|trousers;f|Technologie|technology;f|Oma|grandma, grandmother;f|Katze|cat;f|Milch|milk;m|Nachteil|disadvantage;f|Ehe|marriage;f|Entschuldigung|apology, excuse;n|Konzert|concert;f|Sendung|programme;m|Verkäufer|shop assistant, sales person;n|Wohnzimmer|living room, lounge;m|Zucker|sugar;m|Star|celebrity, headliner;f|Freizeit|spare time, free time;n|Geschenk|gift, present;n|Frühstück|breakfast;f|Küste|coast, shore;n|Hemd|shirt;m|Mittag|noon, midday;m|Opa|grandpa, grandad;f|Party|party;f|Kleidung|clothes, outfit;f|Persönlichkeit|personality, celebrity;f|Note|mark, grade;m|Sänger|singer;n|Stadion|stadium;m|Supermarkt|supermarket;f|Hochzeit|wedding, marriage;f|Jacke|jacket;f|Droge|drug;f|Toilette|toilet;m|Frühling|spring;m|Rock|skirt, rock music;f|Biologie|biology;n|Gemüse|vegetables;f|Uniform|uniform;f|Wurst|sausage;m|Käse|cheese;m|Kuchen|cake;n|Zeugnis|report;m|Müll|rubbish, waste;m|Tempel|temple;n|Tennis|tennis;n|Ticket|ticket;m|Cousin|cousin (male);n|Obst|fruit;m|Basketball|basketball;m|Betreuer|carer, care worker;f|Cola|cola;f|Cousine|cousin (female);m|Durst|thirst;n|Einzelkind|only child;f|Erdkunde|geography;n|Fastfood|fast food;f|Fitness|fitness;n|Fitness-Studio|gym;n|Hähnchen|chicken;m|Imbiss|snack, refreshment;f|Kantine|canteen, cafeteria;f|Klassenarbeit|school test;f|Komödie|comedy;m|Krimi|thriller, detective story/film;n|Leben|life;n|Mobbing|bullying;f|Moschee|mosque;f|Feier|celebration, party;n|Recycling|recycling;f|Schülerin|pupil, school student (f);f|Seifenoper|soap opera, series;f|Speisekarte|menu;f|Synagoge|synagogue;m|Veganer|vegan;m|Vegetarier|vegetarian", "H": "m|Fall|fall, case;n|Unternehmen|company, firm;m|Wert|value, worth;f|Lösung|solution, answer;m|Bereich|area, region;f|Entwicklung|development;f|Gesellschaft|society, company;m|Sinn|sense, meaning;n|Ergebnis|result, outcome;m|Flüchtling|refugee;n|Produkt|product;f|Folge|result, consequence;m|Satz|sentence, phrase;f|Verbindung|connection, link;f|Entscheidung|decision;f|Kraft|strength, power;f|Weise|way, manner;f|Bedeutung|meaning, significance;n|Jahrhundert|century;f|Regierung|rule, government;m|Tod|death;f|Lage|situation, location;m|Druck|pressure, stress;n|Gesetz|law;m|Gedanke|thought, idea;m|Patient|patient;f|Bedingung|condition, stipulation;n|Werk|work, plant;m|Bürger|citizen;f|Wirtschaft|economy, commerce;f|Einführung|introduction;n|Angebot|offer, supply;n|Projekt|project;m|Zustand|condition, state;f|Reihe|row, line;m|Stoff|material, substance;f|Rede|speech, talk;f|Studie|study, survey;m|Versuch|attempt, experiment;f|Eigenschaft|quality, characteristic;f|Methode|method, technique;f|Bildung|education, learning;n|Blut|blood;f|Anzahl|number (count, amount);f|Veränderung|change;m|Kampf|fight, struggle;m|Einfluss|influence;f|Vorstellung|idea, introduction;m|Faktor|factor;f|Erinnerung|memory, reminder;m|Ausdruck|term, expression;n|Protein|protein;f|Kritik|criticism, review;n|Opfer|sacrifice, victim;m|Titel|title;m|Eindruck|impression, effect;f|Diskussion|discussion, debate;f|Bevölkerung|population, people;m|Finger|finger;f|Schulter|shoulder;m|Schluss|end, conclusion;n|Volk|people;m|Inhalt|content, plot;n|Ereignis|event, occurrence;m|Rest|rest, remainder;m|König|king;f|Hoffnung|hope;f|Verantwortung|responsibility;f|Organisation|organisation;m|Zeitpunkt|moment, (point in) time;f|Haut|skin;f|Generation|generation;n|Zeichen|sign, symbol;f|Wahrheit|truth;m|Haushalt|household, budget;m|Gegensatz|opposite, contrast;f|Tat|deed, action;f|Erklärung|explanation;n|Konzept|concept, idea;f|Herausforderung|challenge;m|Bericht|report, record;m|Rand|edge;f|Geschwindigkeit|speed;f|Maschine|machine;m|Effekt|effect;f|Nase|nose;f|Freude|joy, pleasure;n|Gericht|dish;f|Zusammenarbeit|cooperation, teamwork;f|Fähigkeit|ability, capability;n|Netz|net, network;f|Änderung|change, modification;f|Ursache|cause, reason;f|Ahnung|idea, suspicion;f|Bundesregierung|federal government;f|Szene|scene;f|Ecke|corner;f|Wirklichkeit|reality, truth;m|Konflikt|conflict, dispute;m|Hof|yard;f|Übung|exercise, practice;f|Bühne|stage;m|Schaden|damage, harm;f|Öffentlichkeit|public;n|Gegenteil|opposite;f|Krise|crisis;m|Schmerz|pain, ache;m|Zweifel|doubt;f|Suche|search;f|Tatsache|fact;m|Wissenschaftler|scientist;m|Gegner|opponent, competitor;m|Leser|reader;f|Kenntnis|knowledge;f|Bäuerin|farmer (f);m|Bauer|farmer (m);n|Feuer|fire, bonfire;n|Verständnis|understanding, sympathy;f|Schuld|guilt, blame;f|Ausstellung|exhibition, show;m|Bau|construction, building;m|Bürgermeister|mayor;m|Zweck|purpose, aim;m|Vorschlag|suggestion, proposal;f|Spannung|suspense, tension;m|Fortschritt|progress;n|Gerät|tool, piece of equipment;f|Gelegenheit|opportunity, chance;f|Mauer|wall;f|Beschreibung|description;f|Tätigkeit|activity, work;m|Laden|shop;m|Stern|star;f|Alternative|alternative;f|Hauptstadt|capital city;f|Stimmung|mood, atmosphere;f|Industrie|industry;f|Liste|list;n|Dach|roof;f|Anlage|facility, complex;m|Zahn|tooth;f|Anwältin|lawyer (f), solicitor;m|Anwalt|lawyer (m), solicitor;m|Abschluss|school leaving certificate, degree;f|Veranstaltung|event, performance;f|Gegenwart|present;m|Unfall|accident, crash;m|Charakter|character;f|Lehre|apprenticeship;f|Arbeitslosigkeit|unemployment;f|Geburt|birth;n|Boot|boat;f|Jugend|youth;m|Bauch|belly;f|Umfrage|survey;m|Schlüssel|key;m|Termin|appointment, date;m|Flug|flight;m|Lohn|wage, pay;n|Medikament|medicine;m|Einwohner|inhabitant, resident;f|Serie|series;n|Vorbild|role model, example;f|Werbung|advertising, advert(isement);m|Arbeitnehmer|employee, worker;m|Austausch|exchange, replacement;f|Ernährung|food, diet;m|Arbeitgeber|employer;n|Zelt|tent;n|Gehalt|salary, pay;n|Gymnasium|grammar school;n|Klima|climate;n|Abitur|school leaving exam, A levels;m|Lärm|noise;m|Aufenthalt|stay, residence;n|Getränk|drink;f|Fabrik|factory;f|Mode|fashion;m|Ausflug|excursion, trip;m|Klimawandel|climate change;n|Elektroauto|electric car, electric vehicle;f|Brille|glasses, pair of glasses;n|Feuerwerk|fireworks;f|Grundschule|primary school;f|Oberstufe|sixth form;f|Straßenbahn|tram;f|Tätowierung|tattoo, tattooing;f|Turnhalle|gymnasium;n|Vorstellungsgespräch|job interview"};
+
+/* DICTÉE+ SPELL IT and WHAT DOES IT MEAN?: nouns, verb infinitives and adjectives from Appendix 2
+   of the AQA GCSE German (8662) specification. Format: type|word|meaning|gender (type n = noun, v = verb, a = adjective).
+   F = Foundation list, H = words only on the Higher list. */
+const DP_VOCAB = {"F": "v|sein|(to) be|;v|haben|(to) have|;v|werden|(to) become|;v|können|(to) be able to, can|;v|sagen|(to) say, tell|;v|müssen|(to) have to, must|;v|geben|(to) give|;n|Jahr|year|n;v|wollen|(to) want (to)|;v|machen|(to) do, make|;v|sollen|(to) ought to, be supposed to|;v|kommen|(to) come|;a|groß|big, tall|;a|ganz|whole, all the|;v|wissen|(to) know (something)|;v|sehen|(to) see, watch|;n|Mal|time|n;v|lassen|(to) let, allow|;a|neu|new, recent|;v|stehen|(to) stand|;n|Mensch|human being, person|m;n|Beispiel|example, instance|n;n|Zeit|time|f;a|lang|long|;v|leben|(to) live|;n|Frau|woman, wife|f;v|liegen|(to) lie, be lying (down)|;a|klein|small, little|;n|Tag|day|m;a|deutsch|German|;v|bleiben|(to) stay, remain|;n|Mann|man, husband|m;v|tun|(to) do, put|;v|heißen|(to) be called|;n|Kind|child|n;n|Land|land, country|n;v|zeigen|(to) show, point|;a|alt|old|;v|nehmen|(to) take|;v|dürfen|(to) be allowed to, may|;a|wichtig|important|;n|Haus|house|n;n|Frage|question, query|f;v|folgen|(to) follow|;v|sprechen|(to) speak, talk|;v|bringen|(to) bring|;n|Welt|world|f;a|eigen|own, private|;v|mögen|(to) like|;a|spät|late|;a|möglich|possible|;n|Prozent|percent|n;a|kurz|short, brief|;a|richtig|right, correct|;a|stark|strong|;v|brauchen|(to) need, use|;n|Hand|hand|f;n|Ende|end, finish|n;a|schön|lovely, beautiful|;n|Wort|word|n;n|Seite|side, page|f;a|jung|young|;n|Stadt|town, city|f;v|spielen|(to) play|;n|Euro|euro (unit of currency)|m;n|Arbeit|work, job|f;n|Problem|problem|n;v|bekommen|(to) get, receive|;v|meinen|(to) think, have an opinion|;v|fahren|(to) go (by transport), drive|;v|kennen|(to) know|;n|Mutter|mother|f;n|Woche|week|f;n|Weg|path, way|m;n|Auge|eye|n;v|sitzen|(to) sit|;n|Vater|father|m;n|Geld|money, cash|n;a|klar|clear, obvious|;n|Paar|pair, couple|n;n|Recht|right, law|n;n|Wasser|water|n;v|versuchen|(to) try|;n|Punkt|dot, point|m;n|Grund|reason, basis|m;n|Kopf|head|m;v|beginnen|(to) begin, start|;v|laufen|(to) run, walk|;n|Bild|picture, image|n;n|Name|name|m;n|Aufgabe|task, exercise|f;a|schwer|difficult, hard|;n|Art|type, kind|f;n|Geschichte|history, story|f;a|sicher|safe, secure|;v|tragen|(to) carry, wear|;n|Freund|friend|m;v|scheinen|(to) seem, appear|;n|Stunde|hour, lesson|f;v|aussehen|(to) appear, look|;a|bestimmt|certain, definite|;v|lernen|(to) learn, study|;a|frei|free, available|;v|suchen|(to) search for, look for|;a|gemeinsam|common, in common|;a|rund|round|;n|Zahl|number|f;n|Thema|topic, theme|n;n|Buch|book|n;v|lesen|(to) read|;n|Blick|look, view|m;v|erreichen|(to) achieve, reach|;a|leicht|light, easy|;a|beste|best|;n|Monat|month|m;n|Sache|thing, matter|f;a|bekannt|well-known, famous|;n|Ziel|destination, goal|n;v|steigen|(to) increase, go up|;n|Essen|food, meal|n;v|essen|(to) eat|;n|Minute|minute|f;n|Nacht|night|f;n|Platz|place, room|m;n|Spiel|game, match|n;n|Familie|family|f;v|fallen|(to) fall, decrease|;n|Preis|price, prize|m;a|europäisch|European|;v|helfen|(to) help|;n|Ort|place, town|m;n|Abend|evening|m;a|einzig|only, single|;n|Stelle|place, job|f;n|Gesicht|face|n;n|Uhr|clock, watch|f;v|schließen|(to) close, shut|;a|offen|open|;n|Person|person|f;n|Moment|moment, instant|m;n|Schule|school|f;n|Auto|car|n;v|reden|(to) talk|;n|Gruppe|group, band|f;n|Ding|thing, object|n;v|gewinnen|(to) win|;n|Tür|door|f;a|meiste|most|;n|Möglichkeit|possibility, chance|f;v|passieren|(to) take place, happen|;n|Vergleich|comparison|m;n|System|system|n;n|Rolle|role, part|f;a|voll|full, complete|;n|Straße|street, road|f;n|Angst|fear, anxiety|f;v|bedeuten|(to) mean|;n|Stimme|voice, vote|f;n|Raum|room, space|m;n|Richtung|direction, way|f;v|fehlen|(to) lack, be missing|;n|Sprache|language, speech|f;n|Situation|situation|f;n|Anfang|beginning, start|m;v|beschreiben|(to) describe|;n|Licht|light|n;n|Regel|rule|f;n|Kollege|colleague (m), co-worker (m)|m;n|Kollegin|colleague (f), co-worker (f)|f;a|halb|half|;v|lachen|(to) laugh|;v|verlassen|(to) leave|;n|Idee|idea|f;n|Energie|energy|f;v|gehören|(to) belong|;n|Gefühl|feeling|n;n|Information|information|f;n|Zukunft|future|f;a|weiß|white|;n|Text|text|m;a|schwarz|black|;n|Markt|market|m;a|rot|red|;n|Hilfe|help, assistance|f;v|ausgehen|(to) go out|;n|Chemie|chemistry|f;n|Luft|air|f;n|Körper|body|m;a|öffentlich|public|;v|anfangen|(to) start|;v|verändern|(to) change|;n|Wohnung|apartment, flat|f;n|Film|film, movie|m;v|kaufen|(to) buy|;v|öffnen|(to) open|;n|Musik|music|f;v|schauen|(to) look|;n|Stück|piece, play (theatre)|n;a|tot|dead|;a|positiv|positive|;n|Gespräch|conversation, talk|n;n|Kunde|customer (m), client (m)|m;n|Kundin|customer (f), client (f)|f;n|Menge|quantity, amount|f;n|Antwort|answer, reply|f;a|falsch|false, wrong|;n|Arm|arm|m;n|Tisch|table|m;n|Herz|heart|n;n|Boden|ground, floor|m;n|Erfolg|success|m;n|Bank|bank, bench|f;a|persönlich|personal|;v|holen|(to) get, fetch|;n|Junge|boy|m;n|Polizei|police|f;n|Chance|chance, opportunity|f;n|Kunst|art|f;n|Schüler|pupil, school student (m)|m;v|verschwinden|(to) disappear|;v|wohnen|(to) live, stay (holidays)|;a|fest|firm, solid|;v|erleben|(to) experience|;n|Fuß|foot|m;n|Krieg|war|m;n|Gast|guest (m), visitor|m;v|planen|(to) plan, design|;a|schwierig|difficult, hard|;n|Kilometer|kilometre|m;v|vergessen|(to) forget|;a|eng|narrow, close|;n|Kultur|culture|f;n|Sohn|son|m;v|studieren|(to) study (at university)|;v|gefallen|(to) please|;n|Mädchen|girl|n;n|Interesse|interest|n;v|schlagen|(to) hit, beat|;n|Tier|animal|n;v|sorgen|(to) care, (to) worry|;n|Erfahrung|experience|f;n|Morgen|morning|m;n|Ärztin|doctor (f)|f;n|Arzt|doctor (m)|m;a|okay|okay|;v|wünschen|(to) want, wish|;n|Unterschied|difference|m;n|Foto|photo, photograph|n;v|trinken|(to) drink|;v|wählen|(to) choose, elect|;n|Mitarbeiter|employee, co-worker|m;n|Glück|luck, good luck|n;a|normal|normal|;n|Leistung|performance, achievement|f;n|Beziehung|relation, relationship|f;v|zunehmen|(to) increase, put on weight|;v|stattfinden|(to) take place, occur|;n|Bett|bed|n;n|Höhe|height, altitude|f;a|englisch|English|;n|Zimmer|room|n;v|bauen|(to) build, construct|;n|Zeitung|newspaper|f;n|Fenster|window|n;n|Zug|train|m;v|funktionieren|(to) function, work|;v|schlafen|(to) sleep|;a|grün|green|;n|Firma|firm, company|f;n|Mittel|means, average|n;n|Tochter|daughter|f;n|Lehrer|teacher (m)|m;v|passen|(to) fit, suit|;v|lieben|(to) love|;n|Dame|lady|f;a|dunkel|dark, gloomy|;n|Bewegung|movement, motion|f;n|Mitte|middle, centre|f;v|werfen|(to) throw|;v|verkaufen|(to) sell|;n|Autor|author, writer|m;v|kriegen|(to) get, receive|;n|Größe|size, height|f;a|hart|hard|;n|Bruder|brother|m;n|Reise|journey, trip|f;a|erfolgreich|successful|;a|wahr|true, real|;n|Natur|nature|f;v|dauern|(to) last, take (time)|;a|privat|private, personal|;a|modern|modern, up-to-date|;n|Haar|hair|n;a|unabhängig|independent|;v|unterstützen|(to) support|;a|schlimm|bad, serious|;n|Geschäft|business, shop|n;n|Team|team|n;n|Sommer|summer|m;n|Hotel|hotel|n;a|laut|loud, noisy|;n|Alter|age|n;n|Sicherheit|security, safety|f;n|Erde|earth, ground|f;n|Meinung|opinion, view|f;n|Künstler|artist, performer|m;a|aktiv|active, energetic|;v|bezahlen|(to) pay|;n|Ordnung|order, tidiness|f;n|Wahl|choice, election|f;n|Region|region, area|f;n|Internet|internet|n;n|Nummer|number|f;v|lächeln|(to) smile|;a|interessant|interesting|;n|Freiheit|freedom|f;a|französisch|French|;a|negativ|negative|;v|besuchen|(to) visit|;n|Spieler|player|m;v|fliegen|(to) fly|;n|Hund|dog|m;n|Wand|wall|f;v|zahlen|(to) pay|;n|Feld|field, pitch|n;v|verdienen|(to) earn, deserve|;n|Sekunde|second|f;n|Brief|letter|m;n|Mitglied|member|n;a|praktisch|practical, useful|;n|Gefahr|danger, risk|f;n|Liebe|love|f;n|Beginn|beginning, start|m;a|breit|wide, broad|;n|Meer|sea, ocean|n;n|Mund|mouth|m;a|fremd|foreign, strange|;n|Fehler|mistake, error|m;n|Sonne|sun|f;v|feiern|(to) celebrate, party|;n|Programm|program (IT), channel (TV)|n;n|Temperatur|temperature|f;a|leer|empty|;a|klassisch|classical|;n|Bein|leg|n;n|Glas|glass|n;a|kalt|cold|;n|Sorge|worry, care|f;n|Himmel|sky, heaven|m;a|national|national|;n|Kirche|church|f;a|lieb|dear, kind|;n|Verein|association, club|m;a|historisch|historical|;v|kosten|(to) cost|;v|teilen|(to) share, divide|;n|Typ|bloke, guy|m;n|Literatur|literature|f;v|überraschen|(to) surprise|;n|Nähe|vicinity, proximity|f;n|Linie|line, route (e.g. bus)|f;v|schicken|(to) send|;n|Hälfte|half|f;n|Kontakt|contact|m;n|Interview|interview|n;v|reisen|(to) travel|;n|Berg|mountain, hill|m;n|Sport|sport, PE|m;a|blau|blue|;a|teuer|expensive, dear|;n|Plan|plan|m;n|Tor|goal, gate|n;n|Dorf|village|n;n|Klasse|class|f;v|erlauben|(to) allow, permit|;v|treiben|(to) do (sport), drive|;v|aufstehen|(to) stand up, get up|;a|toll|great, amazing|;n|Schwester|sister|f;n|Chef|boss|m;n|Risiko|risk, hazard|n;a|schwach|weak|;n|Vorteil|advantage, benefit|m;v|wiederholen|(to) repeat|;n|Ruhe|silence, peace|f;a|ruhig|quiet, calm|;n|Traum|dream|m;n|Trainer|coach|m;n|Baum|tree|m;n|Student|student|m;n|Band|band, group (music)|f;n|Wald|forest, wood|m;n|Insel|island|f;a|kulturell|cultural|;n|Beruf|occupation, job|m;a|nötig|necessary, required|;n|Küche|kitchen, cuisine|f;n|Spaß|fun, joke|m;a|ernst|serious|;n|Roman|novel|m;v|versprechen|(to) promise|;n|Rücken|back|m;v|singen|(to) sing|;n|Wunsch|wish, desire|m;a|dick|fat|;n|Museum|museum|n;n|Farbe|colour|f;n|Theater|theatre, drama|n;n|Ohr|ear|n;v|verletzen|(to) injure, hurt|;n|Mannschaft|team|f;n|Besuch|visit|m;n|Quelle|source, spring|f;n|Gebiet|region, area|n;n|Job|job|m;v|benutzen|(to) use|;n|Wind|wind|m;n|Krankheit|illness, disease|f;n|Gang|corridor, hallway|m;n|Unterstützung|support|f;v|brechen|(to) break|;n|Zentrum|centre, middle|n;v|anrufen|(to) ring, phone|;n|Schutz|protection, conservation|m;n|Garten|garden|m;n|Papier|paper|n;n|Partner|partner|m;n|Ausbildung|training, education|f;n|Schiff|ship|n;v|verbessern|(to) improve, correct|;a|heiß|hot|;n|Vergangenheit|past|f;n|Winter|winter|m;n|Hintergrund|background|m;a|gefährlich|dangerous, risky|;n|Bier|beer|n;n|Nachricht|news, message|f;v|sammeln|(to) collect, gather|;a|böse|bad, mad|;a|ideal|ideal|;n|Wochenende|weekend|n;n|Computer|computer|m;v|abnehmen|(to) lose weight, decrease|;n|Technik|technology, technique|f;n|Blatt|sheet, leaf|n;n|Fußball|football, soccer|m;v|einladen|(to) invite|;a|warm|warm|;n|Nachbar|neighbour|m;v|organisieren|(to) organise|;n|Aspekt|aspect|m;n|Kaffee|coffee|m;v|enden|(to) end, finish|;n|Tourist|tourist|m;a|krank|sick, ill|;v|retten|(to) save, rescue|;n|Club|club|m;n|Gewalt|violence, force|f;n|Publikum|audience, public|n;n|Besucher|visitor, guest|m;a|streng|strict, severe|;n|Lauf|course, run|m;n|Artikel|article|m;a|berühmt|famous|;n|Ausland|foreign countries, abroad|n;n|Gebäude|building, buildings|n;v|verbringen|(to) spend (time)|;n|Studium|study, studies|n;n|Lust|desire|f;n|Zuschauer|viewer, spectator|m;a|hell|light, bright|;n|Bahn|train, railway|f;v|empfehlen|(to) recommend|;n|Aktivität|activity|f;a|froh|happy, glad|;v|springen|(to) jump|;n|Polizist|police officer|m;n|Pause|pause, break|f;a|scharf|sharp, spicy|;n|Fernsehen|television|n;a|gelb|yellow|;a|ungefähr|approximately, about|;v|mitnehmen|(to) take along|;n|Wissenschaft|science|f;n|Nachmittag|afternoon|m;n|Umgebung|surroundings, neighbourhood|f;v|zurückkommen|(to) return|;n|Fan|fan, supporter|m;n|Karte|card, ticket|f;a|arm|poor|;n|Journalist|journalist|m;v|kochen|(to) cook, boil|;n|Runde|round, lap (sport)|f;n|Wettbewerb|competition, contest|m;v|tanzen|(to) dance|;n|Kamera|camera|f;n|Pferd|horse|n;n|Alkohol|alcohol|m;n|Kommunikation|communication|f;a|günstig|cheap, favourable|;n|Flughafen|airport|m;n|Krankenhaus|hospital|n;n|Schwierigkeit|difficulty|f;n|Kurs|course|m;n|Fahrer|driver|m;v|weinen|(to) cry|;v|genießen|(to) enjoy|;a|grau|grey|;n|Bus|bus|m;a|nett|nice|;a|freundlich|kind, nice|;a|reich|rich, wealthy|;n|Fahrt|drive, trip|f;n|Urlaub|holiday|m;n|Instrument|instrument|n;n|Gegend|area, region|f;n|Konsequenz|consequence|f;n|Mehrheit|majority|f;v|vermeiden|(to) avoid|;a|ehrlich|honest|;n|Telefon|telephone|n;n|Herbst|autumn|m;n|Keller|cellar, basement|m;n|Flasche|bottle|f;a|wunderbar|wonderful|;v|zerstören|(to) destroy, ruin|;n|Bad|bath, bathroom|n;n|Tradition|tradition|f;v|bestellen|(to) order, reserve|;n|Stuhl|chair|m;n|Ton|sound, tone|m;n|Büro|office|n;n|Umwelt|environment|f;v|rauchen|(to) smoke|;n|Pflanze|plant|f;n|Landschaft|landscape, countryside|f;n|Arbeitsplatz|workplace, job|m;n|Schuh|shoe|m;n|Fluss|river|m;n|Handy|mobile phone|n;n|Vogel|bird|m;n|Schauspieler|actor|m;n|Alltag|daily routine, everyday life|m;n|Fahrzeug|vehicle|n;n|Fach|subject|n;n|Lied|song|n;n|Wein|wine|m;v|ausgeben|(to) spend (money)|;a|traurig|sad|;n|Schnee|snow|m;v|übersetzen|(to) translate|;n|Muskel|muscle|m;n|Flugzeug|aeroplane, plane|n;n|Geburtstag|birthday|m;n|Kleid|dress|n;n|Ball|ball|m;n|Fleisch|meat, flesh|n;v|träumen|(to) dream|;v|akzeptieren|(to) accept|;n|Restaurant|restaurant|n;v|wandern|(to) (go on a) walk or hike|;n|Tasche|pocket, bag|f;n|Streit|argument, fight|m;a|spannend|exciting, thrilling|;n|Karriere|career|f;n|Zigarette|cigarette|f;n|Unterricht|lessons, classes|m;n|Tante|aunt|f;n|Prüfung|exam(ination), test|f;n|Onkel|uncle|m;n|Gesundheit|health|f;n|Rechnung|bill, calculation|f;v|schwimmen|(to) swim|;v|beantworten|(to) answer|;a|kompliziert|complicated, complex|;a|beliebt|popular|;n|Eis|ice, ice cream|n;a|komisch|funny, comical|;n|Wetter|weather|n;n|Schloss|castle|n;n|Physik|physics|f;a|spanisch|Spanish|;n|Teilnehmer|participant, entrant|m;v|üben|(to) practise|;n|Brücke|bridge|f;v|heiraten|(to) marry|;n|Fisch|fish|m;n|Video|video|n;n|Strand|beach, shore|m;a|lustig|funny, enjoyable|;n|Religion|religion|f;n|Viertel|quarter|n;n|Ei|egg|n;a|müde|tired|;v|sparen|(to) save|;a|blöd|stupid, dumb|;n|Kino|cinema, movies|n;a|sauber|clean|;n|Bahnhof|(railway) station|m;n|Direktor|headteacher, principal|m;n|Fest|festival, celebration|n;n|Training|training|n;n|Brot|bread|n;n|Hunger|hunger|m;n|Verkehr|traffic, transport|m;n|Fahrrad|bicycle|n;n|Park|park|m;n|Hose|trousers|f;n|Technologie|technology|f;n|Oma|grandma, grandmother|f;n|Katze|cat|f;n|Milch|milk|f;v|streiten|(to) quarrel, argue|;n|Nachteil|disadvantage|m;a|sportlich|sporty, athletic|;a|braun|brown|;n|Ehe|marriage|f;n|Entschuldigung|apology, excuse|f;n|Konzert|concert|n;n|Sendung|programme|f;n|Verkäufer|shop assistant, sales person|m;a|willkommen|welcome|;n|Wohnzimmer|living room, lounge|n;n|Zucker|sugar|m;n|Star|celebrity, headliner|m;n|Freizeit|spare time, free time|f;n|Geschenk|gift, present|n;n|Frühstück|breakfast|n;n|Küste|coast, shore|f;n|Hemd|shirt|n;v|hassen|(to) hate, detest|;n|Mittag|noon, midday|m;n|Opa|grandpa, grandad|m;a|arbeitslos|unemployed|;a|süß|sweet, sugary|;n|Party|party|f;n|Kleidung|clothes, outfit|f;n|Persönlichkeit|personality, celebrity|f;v|einkaufen|(to) shop|;a|kaputt|broken, ruined|;n|Note|mark, grade|f;a|langweilig|boring|;n|Sänger|singer|m;a|verheiratet|married|;n|Stadion|stadium|n;n|Supermarkt|supermarket|m;n|Hochzeit|wedding, marriage|f;n|Jacke|jacket|f;n|Droge|drug|f;v|spazieren|(to) (go for a) walk, stroll|;a|bequem|comfortable|;a|nützlich|useful|;n|Toilette|toilet|f;n|Frühling|spring|m;n|Rock|skirt, rock music|m;v|regnen|(to) rain|;a|musikalisch|musical|;n|Biologie|biology|f;n|Gemüse|vegetables|n;n|Uniform|uniform|f;a|schmutzig|dirty, filthy|;n|Wurst|sausage|f;n|Käse|cheese|m;a|schlank|slim, thin|;n|Kuchen|cake|m;n|Zeugnis|report|n;a|witzig|funny, witty|;n|Müll|rubbish, waste|m;n|Tempel|temple|m;n|Tennis|tennis|n;a|höflich|polite|;n|Ticket|ticket|n;n|Cousin|cousin (male)|m;a|faul|lazy, idle|;n|Obst|fruit|n;a|ärgerlich|annoying, irritating|;n|Basketball|basketball|m;n|Betreuer|carer, care worker|m;a|betrunken|drunk|;n|Cola|cola|f;n|Cousine|cousin (female)|f;n|Durst|thirst|m;n|Einzelkind|only child|n;a|entspannend|relaxing|;n|Erdkunde|geography|f;n|Fastfood|fast food|n;v|fernsehen|(to) watch television|;n|Fitness|fitness|f;a|gay|gay|;a|geduldig|patient|;a|gemein|mean, cruel|;a|geschieden|divorced|;a|getrennt|separated|;n|Hähnchen|chicken|n;v|herunterladen|(to) download|;a|hilfsbereit|helpful, co-operative|;v|hochladen|(to) upload|;n|Imbiss|snack, refreshment|m;v|joggen|(to) jog|;n|Kantine|canteen, cafeteria|f;n|Klassenarbeit|school test|f;n|Komödie|comedy|f;n|Krimi|thriller, detective story/film|m;n|Leben|life|n;a|lecker|tasty, delicious|;a|ledig|single, unmarried|;n|Mobbing|bullying|n;n|Moschee|mosque|f;a|nutzlos|useless|;n|Feier|celebration, party|f;v|recyceln|(to) recycle|;n|Recycling|recycling|n;v|schneien|(to) snow|;n|Schülerin|pupil, school student (f)|f;n|Seifenoper|soap opera, series|f;v|simsen|(to) text|;a|sonnig|sunny|;n|Speisekarte|menu|f;v|streamen|(to) stream|;n|Synagoge|synagogue|f;n|Veganer|vegan|m;n|Vegetarier|vegetarian|m;v|verschmutzen|(to) pollute, contaminate|", "H": "v|gelten|(to) be valid|;v|führen|(to) lead, guide|;n|Fall|fall, case|m;v|ziehen|(to) pull, move|;n|Unternehmen|company, firm|n;a|verschieden|different, various|;v|entstehen|(to) originate, develop|;v|schaffen|(to) create, manage|;v|erhalten|(to) receive, preserve|;a|wert|worth, worthy of|;n|Wert|value, worth|m;v|bilden|(to) educate, form|;n|Lösung|solution, answer|f;n|Bereich|area, region|m;a|unterschiedlich|different, varied|;n|Entwicklung|development|f;v|erkennen|(to) recognise, admit|;n|Gesellschaft|society, company|f;v|entwickeln|(to) develop|;n|Sinn|sense, meaning|m;n|Ergebnis|result, outcome|n;v|erwarten|(to) expect|;a|allgemein|general|;v|darstellen|(to) depict, portray|;n|Flüchtling|refugee|m;n|Produkt|product|n;a|international|international|;n|Folge|result, consequence|f;n|Satz|sentence, phrase|m;n|Verbindung|connection, link|f;a|tief|deep, low|;v|ändern|(to) change, alter|;n|Entscheidung|decision|f;n|Kraft|strength, power|f;n|Weise|way, manner|f;v|wachsen|(to) grow, increase|;n|Bedeutung|meaning, significance|f;n|Jahrhundert|century|n;v|gelingen|(to) succeed|;a|gering|low, small|;n|Regierung|rule, government|f;v|annehmen|(to) accept, assume|;v|rufen|(to) call, shout|;v|bieten|(to) offer, provide|;v|verwenden|(to) use|;n|Tod|death|m;a|sogenannt|so-called|;n|Lage|situation, location|f;n|Druck|pressure, stress|m;v|enthalten|(to) contain|;v|aufnehmen|(to) take in, record|;a|aktuell|current, up-to-date|;n|Gesetz|law|n;n|Gedanke|thought, idea|m;v|besitzen|(to) own, have|;v|hängen|(to) hang|;v|berichten|(to) report|;v|fordern|(to) demand, claim|;v|reichen|(to) reach, be enough|;v|erhöhen|(to) raise, increase|;n|Patient|patient|m;v|geschehen|(to) happen, occur|;v|lösen|(to) solve, loosen|;v|anbieten|(to) offer|;a|knapp|scarce, slim|;v|auftreten|(to) appear, occur|;a|technisch|technical|;n|Bedingung|condition, stipulation|f;n|Werk|work, plant|n;n|Bürger|citizen|m;n|Wirtschaft|economy, commerce|f;v|erfahren|(to) experience, find out|;v|beobachten|(to) observe, watch|;n|Einführung|introduction|f;v|klingen|(to) sound, ring|;v|zählen|(to) count|;n|Angebot|offer, supply|n;n|Projekt|project|n;n|Zustand|condition, state|m;n|Reihe|row, line|f;a|notwendig|necessary|;v|entdecken|(to) discover|;v|spüren|(to) sense, notice|;v|feststellen|(to) establish, detect|;n|Stoff|material, substance|m;n|Rede|speech, talk|f;a|niedrig|low|;v|liefern|(to) deliver, supply|;n|Studie|study, survey|f;n|Versuch|attempt, experiment|m;n|Eigenschaft|quality, characteristic|f;n|Methode|method, technique|f;v|überzeugen|(to) convince, persuade|;a|menschlich|human|;a|speziell|special, specific|;n|Bildung|education, learning|f;n|Blut|blood|n;n|Anzahl|number (count, amount)|f;n|Veränderung|change|f;v|aufbauen|(to) build up, construct|;n|Kampf|fight, struggle|m;n|Einfluss|influence|m;v|verlangen|(to) request, demand|;a|ehemalig|former|;v|untersuchen|(to) examine, investigate|;a|künftig|future, from now on|;n|Vorstellung|idea, introduction|f;a|wissenschaftlich|scientific|;n|Faktor|factor|m;a|bewusst|conscious, aware|;a|medizinisch|medical|;a|übrig|remaining, left|;v|drohen|(to) threaten|;v|trennen|(to) separate|;n|Erinnerung|memory, reminder|f;v|verhindern|(to) prevent|;v|anschauen|(to) look at, watch|;n|Ausdruck|term, expression|m;n|Protein|protein|n;v|behandeln|(to) treat|;v|aufhören|(to) stop|;v|produzieren|(to) produce|;n|Kritik|criticism, review|f;n|Opfer|sacrifice, victim|n;n|Titel|title|m;n|Eindruck|impression, effect|m;n|Diskussion|discussion, debate|f;n|Bevölkerung|population, people|f;n|Finger|finger|m;n|Schulter|shoulder|f;n|Schluss|end, conclusion|m;n|Volk|people|n;a|verantwortlich|responsible, in charge|;v|überlegen|(to) consider, think about|;v|kämpfen|(to) fight, struggle|;v|existieren|(to) exist|;n|Inhalt|content, plot|m;n|Ereignis|event, occurrence|n;n|Rest|rest, remainder|m;v|beschließen|(to) decide|;a|riesig|huge, great|;v|wechseln|(to) change, exchange (money)|;n|König|king|m;n|Hoffnung|hope|f;n|Verantwortung|responsibility|f;n|Organisation|organisation|f;v|vertrauen|(to) trust|;v|töten|(to) kill|;n|Zeitpunkt|moment, (point in) time|m;n|Haut|skin|f;n|Generation|generation|f;n|Zeichen|sign, symbol|n;n|Wahrheit|truth|f;n|Haushalt|household, budget|m;n|Gegensatz|opposite, contrast|m;v|nachdenken|(to) think about, reflect|;n|Tat|deed, action|f;n|Erklärung|explanation|f;n|Konzept|concept, idea|n;v|stören|(to) disturb, bother|;a|berliner|(of) Berlin|;n|Herausforderung|challenge|f;v|abgeben|(to) give in, hand in|;n|Bericht|report, record|m;n|Rand|edge|m;v|zwingen|(to) force, compel|;n|Geschwindigkeit|speed|f;v|reduzieren|(to) reduce, decrease|;n|Maschine|machine|f;v|gründen|(to) establish, found|;n|Effekt|effect|m;v|zeichnen|(to) draw|;n|Nase|nose|f;a|bereit|ready|;v|danken|(to) thank|;n|Freude|joy, pleasure|f;n|Gericht|dish|n;v|bemerken|(to) notice|;n|Zusammenarbeit|cooperation, teamwork|f;v|verbieten|(to) forbid, prohibit|;n|Fähigkeit|ability, capability|f;n|Netz|net, network|n;n|Änderung|change, modification|f;n|Ursache|cause, reason|f;n|Ahnung|idea, suspicion|f;n|Bundesregierung|federal government|f;n|Szene|scene|f;a|sinnvoll|sensible, meaningful|;v|aufgeben|(to) give up, quit|;a|stolz|proud|;n|Ecke|corner|f;v|kritisieren|(to) criticise|;n|Wirklichkeit|reality, truth|f;v|prüfen|(to) examine, check|;n|Konflikt|conflict, dispute|m;a|britisch|British|;n|Hof|yard|m;n|Übung|exercise, practice|f;n|Bühne|stage|f;n|Schaden|damage, harm|m;a|abhängig|dependent, addicted|;n|Öffentlichkeit|public|f;n|Gegenteil|opposite|n;n|Krise|crisis|f;n|Schmerz|pain, ache|m;n|Zweifel|doubt|m;n|Suche|search|f;a|österreichisch|Austrian|;n|Tatsache|fact|f;a|zufrieden|satisfied, happy|;n|Wissenschaftler|scientist|m;a|türkisch|Turkish|;n|Gegner|opponent, competitor|m;n|Leser|reader|m;n|Kenntnis|knowledge|f;n|Bäuerin|farmer (f)|f;n|Bauer|farmer (m)|m;a|fern|far, distant|;v|verstecken|(to) hide|;n|Feuer|fire, bonfire|n;n|Verständnis|understanding, sympathy|n;n|Schuld|guilt, blame|f;n|Ausstellung|exhibition, show|f;n|Bau|construction, building|m;n|Bürgermeister|mayor|m;n|Zweck|purpose, aim|m;v|beweisen|(to) prove, demonstrate|;v|schenken|(to) give (as a present)|;n|Vorschlag|suggestion, proposal|m;a|entfernt|distant, away|;n|Spannung|suspense, tension|f;n|Fortschritt|progress|m;a|vorsichtig|cautious, careful|;n|Gerät|tool, piece of equipment|n;v|brennen|(to) burn|;n|Gelegenheit|opportunity, chance|f;n|Mauer|wall|f;n|Beschreibung|description|f;n|Tätigkeit|activity, work|f;n|Laden|shop|m;n|Stern|star|m;n|Alternative|alternative|f;n|Hauptstadt|capital city|f;n|Stimmung|mood, atmosphere|f;a|dünn|thin|;n|Industrie|industry|f;a|gegenseitig|mutual, each other|;v|verursachen|(to) cause|;a|super|super|;n|Liste|list|f;n|Dach|roof|n;v|pflegen|(to) care, cultivate|;n|Anlage|facility, complex|f;n|Zahn|tooth|m;n|Anwältin|lawyer (f), solicitor|f;n|Anwalt|lawyer (m), solicitor|m;v|erschrecken|(to) frighten, be startled|;n|Abschluss|school leaving certificate, degree|m;n|Veranstaltung|event, performance|f;v|vorhaben|(to) have in mind, be planning|;v|malen|(to) paint|;n|Gegenwart|present|f;a|verrückt|crazy, insane|;n|Unfall|accident, crash|m;n|Charakter|character|m;n|Lehre|apprenticeship|f;v|aufpassen|(to) pay attention, take care|;v|enttäuschen|(to) disappoint, frustrate|;a|gerecht|just, fair|;n|Arbeitslosigkeit|unemployment|f;n|Geburt|birth|f;n|Boot|boat|n;v|aufmachen|(to) open|;n|Jugend|youth|f;v|schmecken|(to) taste|;n|Bauch|belly|m;n|Umfrage|survey|f;n|Schlüssel|key|m;n|Termin|appointment, date|m;a|angenehm|pleasant|;n|Flug|flight|m;n|Lohn|wage, pay|m;n|Medikament|medicine|n;n|Einwohner|inhabitant, resident|m;n|Serie|series|f;v|abholen|(to) get, fetch|;n|Vorbild|role model, example|n;n|Werbung|advertising, advert(isement)|f;n|Arbeitnehmer|employee, worker|m;n|Austausch|exchange, replacement|m;a|hübsch|pretty, cute|;v|klettern|(to) climb|;n|Ernährung|food, diet|f;v|einschlafen|(to) fall asleep, doze off|;n|Arbeitgeber|employer|m;n|Zelt|tent|n;v|probieren|(to) try, sample|;n|Gehalt|salary, pay|n;a|peinlich|embarrassing, awkward|;n|Gymnasium|grammar school|n;v|stehlen|(to) steal|;n|Klima|climate|n;v|telefonieren|(to) (make a telephone) call|;v|unterrichten|(to) teach, tutor|;n|Abitur|school leaving exam, A levels|n;n|Lärm|noise|m;a|anstrengend|exhausting, strenuous|;a|hässlich|ugly, hideous|;n|Aufenthalt|stay, residence|m;n|Getränk|drink|n;n|Fabrik|factory|f;a|hilfreich|helpful|;n|Mode|fashion|f;n|Ausflug|excursion, trip|m;a|großzügig|generous|;n|Klimawandel|climate change|m;n|Elektroauto|electric car, electric vehicle|n;v|aufladen|(to) charge|;a|aufregend|exciting, thrilling|;n|Brille|glasses, pair of glasses|f;a|eifersüchtig|jealous|;n|Feuerwerk|fireworks|n;a|frech|cheeky, naughty|;n|Grundschule|primary school|f;n|Oberstufe|sixth form|f;n|Straßenbahn|tram|f;a|süchtig|addicted, hooked on|;n|Tätowierung|tattoo, tattooing|f;n|Turnhalle|gymnasium|f;a|übergewichtig|overweight|;n|Vorstellungsgespräch|job interview|n"};
 
 /* =========================================================
    SET-UP
@@ -1276,7 +1349,7 @@ $("#dp-next").addEventListener("click", () => {
   renderDp();
 });
 document.addEventListener("keydown", e => {
-  if ($("#panel-dp").hidden || $("#game-view").hidden) return;
+  if ($("#panel-dp").hidden || $("#game-view").hidden || $("#dp-gender-wrap").hidden) return;
   const k = { "1": "m", "2": "f", "3": "n" }[e.key];
   if (k) dpAnswer(k);
   else if (e.key === "Enter" && dpAnswered) $("#dp-next").click();
@@ -1305,6 +1378,280 @@ $("#dp-share").addEventListener("click", () => {
 });
 
 /* =========================================================
+   DICTÉE+: game picker, SPELL IT and WHAT DOES IT MEAN?
+   ========================================================= */
+const VOCAB = {};
+Object.keys(DP_VOCAB).forEach(t => {
+  VOCAB[t] = DP_VOCAB[t].split(";").map(r => { const [ty, w, en, g] = r.split("|"); return { ty, w, en, g }; });
+});
+const TYPE_NAME = { n: "Noun", v: "Verb", a: "Adjective" };
+const shown = x => x.ty === "n" ? `${ART[x.g]} ${x.w}` : x.w;
+const HOWTO = {
+  gender: "Ten nouns from the AQA GCSE German vocabulary list. Pick the right article for each one. No clock, but your time is shown at the end.",
+  spell: "Five words from the AQA GCSE list. Listen, then type the word. Nouns need a capital letter but no article. Three tries each, with letter colours: green is right, amber is in the word but in the wrong place.",
+  mean: "Ten words from the AQA GCSE list. Pick the English meaning from four options."
+};
+let dpGame = store.get("hd-dp-game", "gender");
+if (!HOWTO[dpGame]) dpGame = "gender";
+
+function sayDe(text, slow) {
+  if (!("speechSynthesis" in window)) return false;
+  const de = voices.filter(v => v.lang.replace("_", "-").toLowerCase().startsWith("de"));
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "de-DE"; const v = de.find(x => x.localService) || de[0]; if (v) u.voice = v;
+  u.rate = slow ? 0.55 : 0.85;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  return true;
+}
+function vocabRound(n, seed, practice, filter) {
+  const pool = VOCAB[dpTier].filter(filter || (() => true));
+  return shuffle(pool, practice ? Math.random : rng(seed)).slice(0, n).map(x => x.w + "|" + x.ty);
+}
+const vFind = key => { const [w, ty] = key.split("|"); return VOCAB[dpTier].find(x => x.w === w && x.ty === ty); };
+
+/* ---- Spell it ---- */
+const SP_COUNT = 5, SP_TRIES = 3;
+let spKey, sp, spPractice = false, spWaiting = false;
+const spOk = x => { const n = Array.from(x.w).length; return n >= 3 && n <= 12; };
+function spNew(practice) {
+  return { items: vocabRound(SP_COUNT, DAY * 61 + (dpTier === "H" ? 17 : 5), practice, spOk), tries: [], done: false };
+}
+function loadSp() {
+  spPractice = false; spWaiting = false;
+  spKey = `hd-sp-${DAY}-${dpTier}`;
+  sp = store.get(spKey, null) || spNew(false);
+  if (!sp.done && sp.tries.length === SP_COUNT && sp.tries.every(t => spSolved(t) || t.length >= SP_TRIES)) spWaiting = true;
+  else if (sp.tries.length && !sp.done) { const t = sp.tries[sp.tries.length - 1]; spWaiting = spSolved(t) || t.length >= SP_TRIES; }
+  $("#sp-input").value = ""; $("#sp-share-note").textContent = "";
+  renderSp();
+}
+const spIdx = () => sp.tries.length - (spWaiting ? 1 : 0);
+const spSolved = t => t.length && t[t.length - 1].ok;
+const spPts = () => sp.tries.reduce((a, t) => a + (spSolved(t) ? (SP_TRIES + 1 - t.length) * 4 : 0), 0) * (dpTier === "H" ? 2 : 1);
+function renderSp() {
+  const prog = $("#sp-progress"); prog.innerHTML = "";
+  sp.items.forEach((k, i) => {
+    const el = document.createElement("span"); const t = sp.tries[i];
+    const finished = t && (spSolved(t) || t.length >= SP_TRIES);
+    el.className = finished ? (spSolved(t) ? "hit" : "miss") : (!sp.done && !spWaiting && i === spCurrent() ? "now" : "");
+    prog.appendChild(el);
+  });
+  $("#sp-play").hidden = sp.done; $("#sp-result").hidden = !sp.done;
+  if (sp.done) {
+    const solved = sp.tries.filter(spSolved).length;
+    const strong = document.createElement("strong");
+    strong.textContent = spPractice ? `Practice: ${solved}/${SP_COUNT} spelled correctly.` : `${solved}/${SP_COUNT} spelled correctly. +${spPts()} points`;
+    $("#sp-result-text").innerHTML = ""; $("#sp-result-text").appendChild(strong);
+    $("#sp-share").hidden = spPractice;
+    const rev = $("#sp-review"); rev.innerHTML = "";
+    sp.items.forEach((k, i) => {
+      const x = vFind(k); const ok = spSolved(sp.tries[i] || []);
+      const li = document.createElement("li"); if (!ok) li.className = "miss";
+      const de = document.createElement("span"); de.lang = "de"; de.textContent = `${ok ? "✓" : "✗"} ${shown(x)}`;
+      const en = document.createElement("span"); en.className = "en"; en.textContent = x.en;
+      li.append(de, en); rev.appendChild(li);
+    });
+    return;
+  }
+  // current word: last entry if still in progress, else next
+  const cur = spWaiting ? sp.tries.length - 1 : spCurrent();
+  const x = vFind(sp.items[cur]); const tries = sp.tries[cur] || [];
+  const finished = spSolved(tries) || tries.length >= SP_TRIES;
+  $("#sp-type").textContent = `Word ${cur + 1} of ${SP_COUNT} · ${TYPE_NAME[x.ty]}`;
+  const target = Array.from(x.w); const len = target.length;
+  const board = $("#sp-board"); board.innerHTML = ""; board.style.maxWidth = `min(100%, ${len * 46}px)`;
+  const typed = Array.from($("#sp-input").value.normalize("NFC"));
+  for (let r = 0; r < SP_TRIES; r++) {
+    const row = document.createElement("div"); row.className = "brow"; row.style.gridTemplateColumns = `repeat(${len}, 1fr)`;
+    const g = tries[r] ? Array.from(tries[r].g) : (r === tries.length && !finished ? typed : []);
+    const marks = tries[r] ? rateWord(tries[r].g, x.w) : null;
+    for (let i = 0; i < len; i++) {
+      const t = document.createElement("div");
+      t.className = "tile" + (marks ? " " + marks[i] : (g[i] ? " filled" : ""));
+      t.style.textTransform = "none";
+      t.textContent = g[i] || ""; row.appendChild(t);
+    }
+    board.appendChild(row);
+  }
+  $("#sp-entry").hidden = finished;
+  $("#sp-input").placeholder = `${len} letters`;
+  $("#sp-next").hidden = !finished;
+  $("#sp-next").textContent = cur === SP_COUNT - 1 ? "See results" : "Next word";
+  if (finished) $("#sp-feedback").textContent = spSolved(tries) ? `Richtig! ${shown(x)}: ${x.en}` : `The word was ${shown(x)} (${x.en}).`;
+}
+function spCurrent() {
+  let cur = sp.tries.length - 1; const last = sp.tries[cur];
+  if (!last || spSolved(last) || last.length >= SP_TRIES) cur = sp.tries.length;
+  return cur;
+}
+function spCheck() {
+  if (sp.done) return;
+  const cur = spCurrent(); if (cur >= SP_COUNT) return;
+  const x = vFind(sp.items[cur]);
+  const g = $("#sp-input").value.trim().normalize("NFC");
+  const len = Array.from(x.w).length;
+  if (Array.from(g).length !== len) { $("#sp-feedback").textContent = `It has ${len} letters.`; return; }
+  if (!/^\p{L}+$/u.test(g)) { $("#sp-feedback").textContent = "Use letters only."; return; }
+  if (!sp.tries[cur]) sp.tries[cur] = [];
+  const exact = g === x.w;
+  const caseOnly = !exact && norm(g) === norm(x.w);
+  sp.tries[cur].push({ g, ok: exact });
+  $("#sp-input").value = "";
+  $("#sp-feedback").textContent = caseOnly ? (x.ty === "n" ? "Right letters, but German nouns start with a capital." : "Right letters, but check your capitals.") : "";
+  if (!spPractice) store.set(spKey, sp);
+  const t = sp.tries[cur];
+  spWaiting = spSolved(t) || t.length >= SP_TRIES;
+  renderSp();
+  if (!spWaiting) $("#sp-input").focus();
+}
+$("#sp-check").addEventListener("click", spCheck);
+$("#sp-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); spCheck(); } });
+$("#sp-input").addEventListener("input", () => {
+  const cur = spCurrent(); if (cur >= SP_COUNT) return;
+  const len = Array.from(vFind(sp.items[cur]).w).length;
+  const arr = Array.from($("#sp-input").value.normalize("NFC"));
+  if (arr.length > len) $("#sp-input").value = arr.slice(0, len).join("");
+  $("#sp-feedback").textContent = ""; renderSp();
+});
+$("#sp-next").addEventListener("click", () => {
+  $("#sp-feedback").textContent = "";
+  spWaiting = false;
+  const finishedAll = sp.tries.length === SP_COUNT && sp.tries.every(t => spSolved(t) || t.length >= SP_TRIES);
+  if (finishedAll) {
+    sp.done = true;
+    if (!spPractice) { recordResult("dicteeplus", true, spPts()); store.set(spKey, sp); }
+  }
+  renderSp();
+  if (!sp.done) $("#sp-input").focus();
+});
+["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"].forEach(c => {
+  const b = document.createElement("button"); b.textContent = c; b.setAttribute("aria-label", "Insert " + c);
+  b.addEventListener("click", () => {
+    const inp = $("#sp-input"); const st = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? st;
+    inp.value = inp.value.slice(0, st) + c + inp.value.slice(en);
+    inp.dispatchEvent(new Event("input")); inp.focus(); inp.setSelectionRange(st + 1, st + 1);
+  });
+  $("#sp-accents").appendChild(b);
+});
+const spWord = () => { const c = spWaiting ? sp.tries.length - 1 : Math.min(spCurrent(), SP_COUNT - 1); return vFind(sp.items[c]).w; };
+$("#sp-hear").addEventListener("click", () => { if (!sayDe(spWord(), false)) $("#sp-feedback").textContent = "This browser can’t read words aloud."; });
+$("#sp-slow").addEventListener("click", () => sayDe(spWord(), true));
+$("#sp-practice").addEventListener("click", () => { spPractice = true; spWaiting = false; sp = spNew(true); $("#sp-share-note").textContent = ""; renderSp(); });
+$("#sp-share").addEventListener("click", () => {
+  const grid = sp.tries.map(t => spSolved(t) ? ["🟩", "🟨", "🟧"][t.length - 1] : "🟥").join("");
+  copyText(`Highfields Daily: Dictée+ Spell it #${DAY} (${dpTier === "H" ? "Higher" : "Foundation"})\n${sp.tries.filter(spSolved).length}/${SP_COUNT}\n${grid}`, $("#sp-share-note"));
+});
+
+/* ---- What does it mean? ---- */
+const MC_COUNT = 10;
+let mcKey, mc, mcPractice = false, mcAnswered = false;
+function mcNew(practice) {
+  const r = practice ? Math.random : rng(DAY * 71 + (dpTier === "H" ? 23 : 9));
+  const items = vocabRound(MC_COUNT, DAY * 71 + (dpTier === "H" ? 23 : 9), practice);
+  const all = VOCAB.F.concat(VOCAB.H);
+  const qs = items.map(k => {
+    const x = vFind(k);
+    const pool = shuffle(all.filter(y => y.ty === x.ty && y.en !== x.en && y.w !== x.w), r);
+    const opts = [];
+    for (const y of pool) { if (!opts.includes(y.en)) opts.push(y.en); if (opts.length === 3) break; }
+    opts.push(x.en);
+    return { k, opts: shuffle(opts, r) };
+  });
+  return { qs, answers: [], done: false };
+}
+function loadMc() {
+  mcPractice = false; mcAnswered = false;
+  mcKey = `hd-mc-${DAY}-${dpTier}`;
+  mc = store.get(mcKey, null) || mcNew(false);
+  if (mc.answers.length >= MC_COUNT) mc.done = true;
+  $("#mc-share-note").textContent = "";
+  renderMc();
+}
+const mcRight = i => mc.answers[i] === vFind(mc.qs[i].k).en;
+const mcScore = () => mc.answers.filter((a, i) => mcRight(i)).length;
+const mcPts = () => mcScore() * 6 * (dpTier === "H" ? 2 : 1);
+function renderMc() {
+  const prog = $("#mc-progress"); prog.innerHTML = "";
+  mc.qs.forEach((q, i) => {
+    const el = document.createElement("span");
+    el.className = mc.answers[i] === undefined ? (i === mc.answers.length && !mc.done ? "now" : "") : (mcRight(i) ? "hit" : "miss");
+    prog.appendChild(el);
+  });
+  $("#mc-play").hidden = mc.done; $("#mc-result").hidden = !mc.done;
+  if (mc.done) {
+    const strong = document.createElement("strong");
+    strong.textContent = mcPractice ? `Practice: ${mcScore()}/${MC_COUNT}.` : `${mcScore()}/${MC_COUNT}. +${mcPts()} points`;
+    $("#mc-result-text").innerHTML = ""; $("#mc-result-text").appendChild(strong);
+    $("#mc-share").hidden = mcPractice;
+    const rev = $("#mc-review"); rev.innerHTML = "";
+    mc.qs.forEach((q, i) => {
+      const x = vFind(q.k); const ok = mcRight(i);
+      const li = document.createElement("li"); if (!ok) li.className = "miss";
+      const de = document.createElement("span"); de.lang = "de"; de.textContent = `${ok ? "✓" : "✗"} ${shown(x)}`;
+      const en = document.createElement("span"); en.className = "en"; en.textContent = x.en;
+      li.append(de, en); rev.appendChild(li);
+    });
+    return;
+  }
+  const idx = mcAnswered ? mc.answers.length - 1 : mc.answers.length;
+  const q = mc.qs[idx]; const x = vFind(q.k);
+  $("#mc-type").textContent = `${idx + 1} of ${MC_COUNT} · ${TYPE_NAME[x.ty]}`;
+  $("#mc-word").textContent = shown(x);
+  const box = $("#mc-options"); box.innerHTML = "";
+  q.opts.forEach(o => {
+    const b = document.createElement("button"); b.textContent = o; b.disabled = mcAnswered;
+    if (mcAnswered) { if (o === x.en) b.classList.add("right"); else if (o === mc.answers[idx]) b.classList.add("wrong"); }
+    b.addEventListener("click", () => mcAnswer(o));
+    box.appendChild(b);
+  });
+  $("#mc-next").hidden = !mcAnswered;
+  $("#mc-next").textContent = mc.answers.length === MC_COUNT ? "See results" : "Next";
+  if (!mcAnswered) $("#mc-feedback").textContent = "";
+}
+function mcAnswer(o) {
+  if (mc.done || mcAnswered) return;
+  const x = vFind(mc.qs[mc.answers.length].k);
+  mc.answers.push(o); mcAnswered = true;
+  $("#mc-feedback").textContent = o === x.en ? "Richtig!" : `Not quite: ${shown(x)} means “${x.en}”.`;
+  if (!mcPractice) store.set(mcKey, mc);
+  renderMc();
+}
+$("#mc-next").addEventListener("click", () => {
+  mcAnswered = false;
+  if (mc.answers.length === MC_COUNT) {
+    mc.done = true;
+    if (!mcPractice) { recordResult("dicteeplus", true, mcPts()); store.set(mcKey, mc); }
+  }
+  renderMc();
+});
+$("#mc-hear").addEventListener("click", () => {
+  const idx = Math.min(mcAnswered ? mc.answers.length - 1 : mc.answers.length, MC_COUNT - 1);
+  if (!sayDe(shown(vFind(mc.qs[idx].k)), false)) $("#mc-feedback").textContent = "This browser can’t read words aloud.";
+});
+$("#mc-practice").addEventListener("click", () => { mcPractice = true; mcAnswered = false; mc = mcNew(true); $("#mc-share-note").textContent = ""; renderMc(); });
+$("#mc-share").addEventListener("click", () => {
+  const grid = mc.answers.map((a, i) => mcRight(i) ? "🟩" : "🟥").join("");
+  copyText(`Highfields Daily: Dictée+ Meanings #${DAY} (${dpTier === "H" ? "Higher" : "Foundation"})\n${mcScore()}/${MC_COUNT}\n${grid}`, $("#mc-share-note"));
+});
+
+/* ---- picker ---- */
+function showDpGame() {
+  document.querySelectorAll("[data-dpg]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.dpg === dpGame)));
+  $("#dp-howto").textContent = HOWTO[dpGame];
+  $("#dp-gender-wrap").hidden = dpGame !== "gender";
+  $("#sp-wrap").hidden = dpGame !== "spell";
+  $("#mc-wrap").hidden = dpGame !== "mean";
+  const H = dpTier === "H";
+  $("#dp-points-info").textContent = dpGame === "gender"
+    ? (H ? "Higher: nouns only on the Higher list. Up to 120 points." : "Foundation: up to 60 points.")
+    : (H ? "Higher: words only on the Higher list. Up to 120 points." : "Foundation: up to 60 points.");
+}
+document.querySelectorAll("[data-dpg]").forEach(b => b.addEventListener("click", () => {
+  dpGame = b.dataset.dpg; store.set("hd-dp-game", dpGame); showDpGame();
+}));
+document.querySelectorAll("[data-dp]").forEach(b => b.addEventListener("click", () => { loadSp(); loadMc(); showDpGame(); }));
+
+/* =========================================================
    TABS AND START-UP
    ========================================================= */
 const TABS = ["tl", "dc", "cn", "dp"];
@@ -1328,8 +1675,8 @@ function homeStatus() {
   $("#status-dc").textContent = dcDone ? `${dcDone} of 4 played today` : "Not played today";
   const cnDone = ["standard", "expert"].filter(m => (store.get(`hd-cn-${DAY}-${m}`, {}) || {}).done).length;
   $("#status-cn").textContent = cnDone ? `${cnDone} of 2 played today` : "Not played today";
-  const dpDone = ["F", "H"].filter(t => (store.get(`hd-dp-${DAY}-${t}`, {}) || {}).done).length;
-  $("#status-dp").textContent = dpDone ? `${dpDone} of 2 played today` : "Not played today";
+  const dpDone = ["dp", "sp", "mc"].flatMap(g => ["F", "H"].map(t => (store.get(`hd-${g}-${DAY}-${t}`, {}) || {}).done)).filter(Boolean).length;
+  $("#status-dp").textContent = dpDone ? `${dpDone} of 6 played today` : "Not played today";
 }
 function route() {
   const t = Object.keys(HASH).find(k => "#" + HASH[k] === location.hash);
@@ -1357,6 +1704,9 @@ renderTimeline();
 loadDictee();
 loadCn();
 loadDp();
+loadSp();
+loadMc();
+showDpGame();
 renderStats();
 route();
 </script>
