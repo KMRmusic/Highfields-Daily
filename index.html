@@ -97,8 +97,12 @@ h1 {
 }
 
 /* Tabs */
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 5px; margin-bottom: 18px; }
-.tabs button { border: 0; background: transparent; border-radius: 10px; padding: 10px 4px; font-weight: 700; font-size: clamp(.8rem, 3.4vw, 1rem); }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 5px; margin-bottom: 18px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs.at-end { -webkit-mask-image: none; mask-image: none; }
+.tabs button { flex: 1 0 auto; border: 0; background: transparent; border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: .95rem; white-space: nowrap; }
+#home-link { color: inherit; text-decoration: none; border-radius: 8px; }
+#home-link:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 
 h2 { margin: 0 0 4px; font-size: 1.35rem; }
@@ -187,7 +191,7 @@ footer p { margin: 0 0 6px; }
 .stat b { display: block; }
 
 /* Connections */
-:root { --tile-bg: #E3E7F1; --g0: #F2CF5B; --g1: #93CB7F; --g2: #92B6EC; --g3: #BB9DE2; --g-ink: #1A1D2E; }
+:root { --tile-bg: #E3E7F1; --g0: #F2CF5B; --g1: #93CB7F; --g2: #92B6EC; --g3: #BB9DE2; --g4: #F4A88E; --g5: #86D3C8; --g6: #F3A9CD; --g-ink: #1A1D2E; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tile-bg: #2A3059; --g0: #E2BE4A; --g1: #7FBA6C; --g2: #7FA4DA; --g3: #A98BD2; } }
 :root[data-theme="dark"] { --tile-bg: #2A3059; --g0: #E2BE4A; --g1: #7FBA6C; --g2: #7FA4DA; --g3: #A98BD2; }
 .cn-modes { grid-template-columns: 1fr 1fr; }
@@ -254,6 +258,31 @@ footer p { margin: 0 0 6px; }
 .sp-board { display: grid; gap: 5px; margin: 14px auto; }
 .sp-type { font-size: .85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 4px; }
 
+/* Countdown */
+.ct-target { display: flex; align-items: baseline; justify-content: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin: 14px 0; }
+.ct-target span { color: var(--muted); font-weight: 700; }
+.ct-target b { font-size: clamp(2.4rem, 11vw, 3.4rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.ct-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 76px; }
+.ct-tile { width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--line); background: var(--card); color: var(--ink); font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ct-tile[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.ct-tile.hit { background: var(--hit); border-color: var(--hit); color: #fff; }
+.ct-ops { display: flex; justify-content: center; gap: 10px; margin: 16px 0 6px; }
+.ct-ops button { width: 60px; height: 52px; border-radius: 14px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); font-size: 1.5rem; font-weight: 800; }
+.ct-ops button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.ct-working { margin: 10px 0 0; padding-left: 1.4em; font-variant-numeric: tabular-nums; }
+.ct-working li { margin: 2px 0; }
+/* Bit flip */
+.bf-shown { font-size: clamp(2rem, 9vw, 2.8rem); font-weight: 800; margin: 0; font-variant-numeric: tabular-nums; }
+.bf-shown.bits { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .12em; }
+.bf-bits { display: grid; gap: 6px; margin: 14px auto 0; max-width: 460px; }
+.bf-col { display: grid; gap: 4px; justify-items: center; }
+.bf-pv { font-size: .8rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bf-bit { width: 100%; aspect-ratio: 3 / 4; max-width: 52px; border-radius: 10px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font-size: 1.4rem; font-weight: 800; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.bf-bit.on { background: var(--g5); border-color: var(--g-ink); color: var(--g-ink); }
+/* Music */
+.mu-def { font-size: clamp(1.2rem, 5vw, 1.5rem); font-weight: 700; line-height: 1.3; margin: 0; }
+.icon-ct { background: var(--g4); } .icon-bf { background: var(--g5); } .icon-mu { background: var(--g6); }
+
 /* Home */
 body.is-home main { max-width: 940px; }
 .home-intro { max-width: 62ch; margin-bottom: 22px; }
@@ -299,7 +328,7 @@ body.is-home main { max-width: 940px; }
 <main>
   <header>
     <div>
-      <h1>Highfields Daily</h1>
+      <h1><a href="./" id="home-link" title="Back to all games">Highfields Daily</a></h1>
       <p class="demo-tag">Demo: built with AI to show what’s possible</p>
     </div>
     <span class="stamp" id="day-stamp">Day 1</span>
@@ -309,8 +338,8 @@ body.is-home main { max-width: 940px; }
   <!-- HOME -->
   <section id="home">
     <div class="home-intro">
-      <h2>Three puzzles. One a day. A couple of minutes each.</h2>
-      <p>Highfields Daily is a set of quick daily puzzles for history, languages and science. Everyone gets the same puzzle each day, so you can compare results with your class. There’s nothing to sign up for and nothing to lose: play, learn something, and come back tomorrow.</p>
+      <h2>Quick puzzles. One a day. A couple of minutes each.</h2>
+      <p>Highfields Daily is a set of quick daily puzzles for history, languages, science, maths, computing and music. Everyone gets the same puzzle each day, so you can compare results with your class. There’s nothing to sign up for and nothing to lose: play, learn something, and come back tomorrow.</p>
     </div>
     <div class="home-grid">
       <div class="cards">
@@ -351,6 +380,33 @@ body.is-home main { max-width: 940px; }
             <span class="foot"><span class="play-pill">Play</span><span class="status" id="status-dp"></span></span>
           </span>
         </button>
+        <button class="game-card" data-open="ct">
+          <span class="icon icon-ct" aria-hidden="true"><svg viewBox="0 0 40 40"><g fill="#1A1D2E" font-family="system-ui, sans-serif" font-weight="800" font-size="16" text-anchor="middle"><text x="12" y="18">+</text><text x="28" y="18">−</text><text x="12" y="35">×</text><text x="28" y="35">÷</text></g></svg></span>
+          <span>
+            <span class="name">Countdown</span>
+            <span class="subject">Maths</span>
+            <span class="desc">Hit the target number using + − × ÷.</span>
+            <span class="foot"><span class="play-pill">Play</span><span class="status" id="status-ct"></span></span>
+          </span>
+        </button>
+        <button class="game-card" data-open="bf">
+          <span class="icon icon-bf" aria-hidden="true"><svg viewBox="0 0 40 40"><g fill="#1A1D2E" font-family="ui-monospace, Menlo, monospace" font-weight="800" font-size="13" text-anchor="middle"><text x="20" y="18">1 0</text><text x="20" y="33">0 1</text></g></svg></span>
+          <span>
+            <span class="name">Bit flip</span>
+            <span class="subject">Computing</span>
+            <span class="desc">Convert between binary, denary and hexadecimal.</span>
+            <span class="foot"><span class="play-pill">Play</span><span class="status" id="status-bf"></span></span>
+          </span>
+        </button>
+        <button class="game-card" data-open="mu">
+          <span class="icon icon-mu" aria-hidden="true"><svg viewBox="0 0 40 40" fill="#1A1D2E"><path d="M16 8l16-4v21.5a4.5 4.5 0 1 1-3-4.24V11l-10 2.5v15a4.5 4.5 0 1 1-3-4.24z"/></svg></span>
+          <span>
+            <span class="name">Name that term</span>
+            <span class="subject">Music</span>
+            <span class="desc">Match the definition to the musical term.</span>
+            <span class="foot"><span class="play-pill">Play</span><span class="status" id="status-mu"></span></span>
+          </span>
+        </button>
       </div>
       <aside class="qr-panel">
         <h3>Play along</h3>
@@ -369,6 +425,9 @@ body.is-home main { max-width: 940px; }
     <button role="tab" id="tab-dc" aria-controls="panel-dc" aria-selected="false">Dictée</button>
     <button role="tab" id="tab-cn" aria-controls="panel-cn" aria-selected="false">Connections</button>
     <button role="tab" id="tab-dp" aria-controls="panel-dp" aria-selected="false">Dictée+</button>
+    <button role="tab" id="tab-ct" aria-controls="panel-ct" aria-selected="false">Countdown</button>
+    <button role="tab" id="tab-bf" aria-controls="panel-bf" aria-selected="false">Bit flip</button>
+    <button role="tab" id="tab-mu" aria-controls="panel-mu" aria-selected="false">Music</button>
   </div>
 
   <!-- TIMELINE -->
@@ -538,6 +597,101 @@ body.is-home main { max-width: 940px; }
       </div>
     </div>
   </section>
+  <!-- COUNTDOWN -->
+  <section id="panel-ct" role="tabpanel" aria-labelledby="tab-ct" hidden>
+    <h2>Countdown</h2>
+    <p class="howto">Reach the target. Tap a number, then + − × or ÷, then another number. The answer replaces them both. You don’t have to use every number. Every puzzle has at least one solution.</p>
+    <div class="modes cn-modes" role="group" aria-label="Choose a level">
+      <button data-ct="ks3">KS3</button>
+      <button data-ct="ks4">GCSE, double points</button>
+    </div>
+    <p class="hint" id="ct-points-info"></p>
+    <div class="ct-target"><span>Target</span><b id="ct-target"></b></div>
+    <div id="ct-play">
+      <div class="ct-tiles" id="ct-tiles"></div>
+      <div class="ct-ops" id="ct-ops">
+        <button data-op="+" aria-label="Add">+</button>
+        <button data-op="−" aria-label="Subtract">−</button>
+        <button data-op="×" aria-label="Multiply">×</button>
+        <button data-op="÷" aria-label="Divide">÷</button>
+      </div>
+      <p class="dd-feedback" id="ct-msg" role="status"></p>
+      <ol class="ct-working" id="ct-working" aria-label="Your working"></ol>
+      <div class="row" style="justify-content:center">
+        <button class="secondary" id="ct-undo">Undo</button>
+        <button class="secondary" id="ct-reset">Start again</button>
+        <button class="secondary" id="ct-giveup">Show a solution</button>
+      </div>
+    </div>
+    <div class="result" id="ct-result" hidden>
+      <p id="ct-result-text"></p>
+      <ol class="ct-working" id="ct-solution"></ol>
+      <div class="row">
+        <button class="secondary" id="ct-share">Copy result</button>
+        <span class="hint" id="ct-share-note"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BIT FLIP -->
+  <section id="panel-bf" role="tabpanel" aria-labelledby="tab-bf" hidden>
+    <h2>Bit flip</h2>
+    <p class="howto">Ten conversions between binary, denary and hexadecimal. Type the answer, or flip the bits by tapping them. The working is shown after each one.</p>
+    <div class="modes cn-modes" role="group" aria-label="Choose a level">
+      <button data-bf="ks3">KS3</button>
+      <button data-bf="ks4">GCSE, double points</button>
+    </div>
+    <p class="hint" id="bf-points-info"></p>
+    <div class="dd-progress" id="bf-progress" aria-hidden="true"></div>
+    <div id="bf-play">
+      <div class="dd-card">
+        <p class="sp-type" id="bf-type"></p>
+        <p class="bf-shown" id="bf-shown"></p>
+      </div>
+      <div id="bf-bits-wrap"><div class="bf-bits" id="bf-bits"></div></div>
+      <div id="bf-text-wrap" class="entry" style="margin-top:14px">
+        <input id="bf-input" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Your answer">
+      </div>
+      <p class="dd-feedback" id="bf-feedback" role="status"></p>
+      <div class="row" style="justify-content:center">
+        <button class="primary" id="bf-check">Check</button>
+        <button class="primary" id="bf-next" hidden>Next</button>
+      </div>
+    </div>
+    <div class="result" id="bf-result" hidden>
+      <p id="bf-result-text"></p>
+      <button class="secondary" id="bf-share">Copy result</button>
+      <span class="hint" id="bf-share-note"></span>
+      <ul class="dd-review" id="bf-review"></ul>
+    </div>
+  </section>
+
+  <!-- NAME THAT TERM -->
+  <section id="panel-mu" role="tabpanel" aria-labelledby="tab-mu" hidden>
+    <h2>Name that term</h2>
+    <p class="howto">Ten musical definitions. Pick the term that matches each one.</p>
+    <div class="modes cn-modes" role="group" aria-label="Choose a level">
+      <button data-mu="ks3">KS3</button>
+      <button data-mu="gcse">GCSE, double points</button>
+    </div>
+    <p class="hint" id="mu-points-info"></p>
+    <div class="dd-progress" id="mu-progress" aria-hidden="true"></div>
+    <div id="mu-play">
+      <div class="dd-card">
+        <p class="sp-type" id="mu-type"></p>
+        <p class="mu-def" id="mu-def"></p>
+      </div>
+      <div class="mc-options" id="mu-options"></div>
+      <p class="dd-feedback" id="mu-feedback" role="status"></p>
+      <div class="row" style="justify-content:center"><button class="primary" id="mu-next" hidden>Next</button></div>
+    </div>
+    <div class="result" id="mu-result" hidden>
+      <p id="mu-result-text"></p>
+      <button class="secondary" id="mu-share">Copy result</button>
+      <span class="hint" id="mu-share-note"></span>
+      <ul class="dd-review" id="mu-review"></ul>
+    </div>
+  </section>
   </div>
 
   <footer>
@@ -546,10 +700,13 @@ body.is-home main { max-width: 940px; }
       <div class="stat"><b>Dictée</b><span id="st-dc"></span></div>
       <div class="stat"><b>Connections</b><span id="st-cn"></span></div>
       <div class="stat"><b>Dictée+</b><span id="st-dp"></span></div>
+      <div class="stat"><b>Countdown</b><span id="st-ct"></span></div>
+      <div class="stat"><b>Bit flip</b><span id="st-bf"></span></div>
+      <div class="stat"><b>Music</b><span id="st-mu"></span></div>
     </div>
     <p>A new puzzle every day at midnight.</p>
     <p>Scores and streaks stay on this device. No logins, no accounts, no tracking.</p>
-    <p>Dictée+ words, genders and meanings are taken from Appendix 2 of the AQA GCSE German (8662) specification.</p>
+    <p>Dictée+ words, genders and meanings are taken from Appendix 2 of the AQA GCSE German (8662) specification. Music terms are general KS3 and GCSE vocabulary, not an official exam board list.</p>
     <p>This is a demonstration, not a school-supported tool, and it may be taken down at any time.</p>
   </footer>
 </main>
@@ -822,7 +979,7 @@ function formatYear(y, approx) {
 /* ---------- Stats ---------- */
 function getStats() {
   const s = store.get("hd-stats", {});
-  ["timeline", "dictee", "connections", "dicteeplus"].forEach(g => { if (!s[g]) s[g] = { points: 0, streak: 0, last: 0 }; });
+  ["timeline", "dictee", "connections", "dicteeplus", "countdown", "bitflip", "music"].forEach(g => { if (!s[g]) s[g] = { points: 0, streak: 0, last: 0 }; });
   return s;
 }
 function recordResult(game, won, pts) {
@@ -844,6 +1001,9 @@ function renderStats() {
   $("#st-dc").textContent = line(s.dictee);
   $("#st-cn").textContent = line(s.connections);
   $("#st-dp").textContent = line(s.dicteeplus);
+  $("#st-ct").textContent = line(s.countdown);
+  $("#st-bf").textContent = line(s.bitflip);
+  $("#st-mu").textContent = line(s.music);
 }
 
 async function copyText(text, noteEl) {
@@ -1672,9 +1832,535 @@ document.querySelectorAll("[data-dpg]").forEach(b => b.addEventListener("click",
 document.querySelectorAll("[data-dp]").forEach(b => b.addEventListener("click", () => { loadSp(); loadMc(); showDpGame(); }));
 
 /* =========================================================
+   MUSIC: NAME THAT TERM. Each entry is [term, definition].
+   Drafted for staff checking. KS3 = general KS3 music vocabulary;
+   GCSE = general GCSE music vocabulary (not an official exam board list).
+   ========================================================= */
+const MUSIC_TERMS = {
+  ks3: [
+    ["Tempo", "The speed of the music"],
+    ["Dynamics", "How loud or quiet the music is"],
+    ["Pitch", "How high or low a note is"],
+    ["Timbre", "The particular sound quality of an instrument or voice"],
+    ["Texture", "How many layers of sound there are and how they fit together"],
+    ["Melody", "A tune: a series of notes heard one after another"],
+    ["Harmony", "Notes sounding at the same time to support a melody"],
+    ["Rhythm", "The pattern of long and short sounds"],
+    ["Pulse", "The steady beat that runs through the music"],
+    ["Structure", "The way a piece is organised into sections"],
+    ["Forte", "Loud"],
+    ["Piano", "Quiet (as a dynamic marking)"],
+    ["Crescendo", "Gradually getting louder"],
+    ["Diminuendo", "Gradually getting quieter"],
+    ["Allegro", "Fast and lively"],
+    ["Adagio", "Slow"],
+    ["Accelerando", "Gradually getting faster"],
+    ["Ritardando", "Gradually getting slower"],
+    ["Staccato", "Short, detached notes"],
+    ["Legato", "Smooth, connected notes"],
+    ["Ostinato", "A short musical pattern repeated many times"],
+    ["Chord", "Two or more notes played together"],
+    ["Unison", "Everyone playing or singing the same notes at the same time"],
+    ["Ensemble", "A group of performers"],
+    ["Major", "A key or chord that often sounds bright"],
+    ["Minor", "A key or chord that often sounds darker or sadder"],
+    ["Chorus", "The repeated section of a song, with the same words each time"],
+    ["Verse", "A section of a song where the words change each time"],
+    ["Riff", "A short repeated pattern in popular music"],
+    ["Drone", "A long, held or repeated low note"],
+    ["Syncopation", "Accents placed off the beat"],
+    ["Bar", "A unit of time containing a set number of beats"],
+    ["Time signature", "The two numbers that show how many beats are in each bar"],
+    ["Rest", "A silence in music"],
+    ["Improvisation", "Making up music on the spot"],
+    ["Call and response", "A musical phrase answered by another phrase"],
+    ["Ternary form", "A structure in three sections: A B A"],
+    ["Binary form", "A structure in two sections: A B"],
+    ["Rondo form", "A structure where the A section keeps returning: A B A C A"],
+    ["Pentatonic scale", "A scale made of five notes"],
+    ["Glissando", "A slide from one note to another"]
+  ],
+  gcse: [
+    ["Monophonic", "A single melody line with no accompaniment"],
+    ["Homophonic", "A melody with a chordal accompaniment, the parts moving together"],
+    ["Polyphonic", "Several independent melody lines played at the same time"],
+    ["Heterophonic", "One melody performed by several parts at once, with small variations"],
+    ["Imitation", "A melodic idea is copied in another part soon after"],
+    ["Canon", "A melody copied exactly by another part, starting later and overlapping"],
+    ["Sequence", "A phrase repeated straight away at a higher or lower pitch"],
+    ["Conjunct", "A melody that moves by step"],
+    ["Disjunct", "A melody that moves by leap"],
+    ["Anacrusis", "An upbeat: a note or notes before the first strong beat"],
+    ["Pedal", "A sustained or repeated note, usually in the bass, while the harmony changes"],
+    ["Perfect cadence", "Chord V to chord I at the end of a phrase"],
+    ["Plagal cadence", "Chord IV to chord I at the end of a phrase"],
+    ["Imperfect cadence", "A phrase ending on chord V"],
+    ["Interrupted cadence", "Chord V to chord VI at the end of a phrase"],
+    ["Modulation", "Changing key during a piece"],
+    ["Relative minor", "The minor key that shares a key signature with a major key"],
+    ["Tonic", "The first note of the scale, or the chord built on it"],
+    ["Dominant", "The fifth note of the scale, or the chord built on it"],
+    ["Diatonic", "Using only the notes of the key"],
+    ["Chromatic", "Using notes outside the key, often moving in semitones"],
+    ["Dissonance", "Notes that clash when sounded together"],
+    ["Arpeggio", "The notes of a chord played one after another"],
+    ["Alberti bass", "A broken-chord accompaniment played low, high, middle, high"],
+    ["Hemiola", "Two bars of triple time made to sound like three bars of duple time"],
+    ["Dotted rhythm", "A long note followed by a short one, written with a dot"],
+    ["Triplet", "Three notes played in the time of two"],
+    ["Trill", "Rapid alternation between two neighbouring notes"],
+    ["Appoggiatura", "A leaning note that clashes, then resolves onto the main note"],
+    ["Rubato", "Freely speeding up and slowing down for expression"],
+    ["Pizzicato", "Plucking the strings of a string instrument"],
+    ["Arco", "Playing a string instrument with the bow"],
+    ["Con sordino", "With a mute"],
+    ["Tremolo", "Very rapid repetition of a single note"],
+    ["Basso continuo", "A bass line with chords filled in above it, typical of Baroque music"],
+    ["Ritornello", "A recurring passage for the full orchestra in a Baroque concerto"],
+    ["Strophic", "A song structure where the same music is repeated for each verse"],
+    ["Through-composed", "A song structure with new music for each section"],
+    ["Cadenza", "A showy solo passage, often near the end of a concerto movement"],
+    ["Ground bass", "A repeating bass line with changing music above it"],
+    ["Augmentation", "A melody played again with longer note values"],
+    ["Diminution", "A melody played again with shorter note values"],
+    ["Inversion", "A melody turned upside down, so its intervals move the opposite way"],
+    ["Hook", "A short, catchy idea that makes a song memorable"],
+    ["Middle eight", "A contrasting section in a song, often eight bars long"],
+    ["Fill", "A short flourish, often on drums, between phrases"]
+  ]
+};
+
+/* =========================================================
+   COUNTDOWN (maths): reach the target using the numbers.
+   Every puzzle is checked by a solver, so there is always a solution.
+   ========================================================= */
+const CT_LEVELS = {
+  ks3: { n: 4, cap: 400, tMin: 12, tMax: 100, minUse: 3, label: "KS3", pts: 60 },
+  ks4: { n: 6, cap: 3000, tMin: 101, tMax: 999, minUse: 4, label: "GCSE", pts: 120 }
+};
+const OPS = { "+": (a, b) => a + b, "−": (a, b) => a - b, "×": (a, b) => a * b, "÷": (a, b) => a / b };
+function ctSolve(nums, cap) {
+  const n = nums.length, full = (1 << n) - 1, memo = new Map();
+  for (let i = 0; i < n; i++) memo.set(1 << i, new Map([[nums[i], []]]));
+  for (let m = 1; m <= full; m++) {
+    if (memo.has(m)) continue;
+    const out = new Map();
+    for (let a = (m - 1) & m; a > 0; a = (a - 1) & m) {
+      const b = m ^ a; if (a < b) continue;
+      for (const [x, sx] of memo.get(a)) for (const [y, sy] of memo.get(b)) {
+        const hi = Math.max(x, y), lo = Math.min(x, y);
+        const tries = [[hi, "+", lo], [hi, "×", lo], [hi, "−", lo], [hi, "÷", lo]];
+        for (const [p, op, q] of tries) {
+          if (op === "−" && p === q) continue;
+          if (op === "÷" && (q === 1 || p % q !== 0)) continue;
+          if (op === "×" && q === 1) continue;
+          const v = OPS[op](p, q);
+          if (v > 0 && v <= cap && !out.has(v)) out.set(v, sx.concat(sy, [[p, op, q, v]]));
+        }
+      }
+    }
+    memo.set(m, out);
+  }
+  return memo;
+}
+const popcount = m => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; };
+function ctMake(lvl) {
+  const L = CT_LEVELS[lvl];
+  for (let k = 0; k < 50; k++) {
+    const r = rng(DAY * 83 + (lvl === "ks4" ? 29 : 7) + k * 1009);
+    let nums;
+    if (lvl === "ks4") {
+      const big = shuffle([25, 50, 75, 100], r).slice(0, r() < 0.5 ? 1 : 2);
+      const small = [];
+      while (big.length + small.length < L.n) {
+        const v = 1 + Math.floor(r() * 10);
+        if (small.filter(x => x === v).length < 2) small.push(v);
+      }
+      nums = big.concat(small);
+    } else {
+      nums = [];
+      while (nums.length < L.n) {
+        const v = 2 + Math.floor(r() * 9);
+        if (nums.filter(x => x === v).length < 2) nums.push(v);
+      }
+    }
+    const memo = ctSolve(nums, L.cap);
+    const easy = new Set();
+    for (const [m, mp] of memo) if (popcount(m) < L.minUse) for (const v of mp.keys()) easy.add(v);
+    const cands = new Map();
+    for (const [m, mp] of memo) if (popcount(m) >= L.minUse)
+      for (const [v, steps] of mp) if (v >= L.tMin && v <= L.tMax && !easy.has(v) && !cands.has(v)) cands.set(v, steps);
+    const keys = [...cands.keys()].sort((a, b) => a - b);
+    if (!keys.length) continue;
+    const target = keys[Math.floor(r() * keys.length)];
+    return { nums: shuffle(nums, r), target, solution: cands.get(target) };
+  }
+  return { nums: [2, 3, 4, 5], target: 26, solution: [[5, "×", 4, 20], [20, "+", 3, 23], [23, "+", 3, 26]] };
+}
+
+let ctLvl = store.get("hd-ct-lvl", "ks3");
+if (!CT_LEVELS[ctLvl]) ctLvl = "ks3";
+let ctP, ctKey, ctRes, ct;
+function loadCt() {
+  ctP = ctMake(ctLvl);
+  ctKey = `hd-ct-${DAY}-${ctLvl}`;
+  ctRes = store.get(ctKey, null);
+  ct = { tiles: ctP.nums.map((v, i) => ({ v, id: i })), history: [], working: [], selA: null, op: null, nextId: 100 };
+  $("#ct-msg").textContent = "";
+  $("#ct-share-note").textContent = "";
+  renderCt();
+}
+function renderCt() {
+  const L = CT_LEVELS[ctLvl];
+  document.querySelectorAll("[data-ct]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ct === ctLvl)));
+  $("#ct-points-info").textContent = ctLvl === "ks4"
+    ? "GCSE: six numbers, a target from 101 to 999. Up to 120 points."
+    : "KS3: four numbers, a target up to 100. Up to 60 points.";
+  $("#ct-target").textContent = ctP.target;
+  const done = !!ctRes;
+  $("#ct-play").hidden = done;
+  $("#ct-result").hidden = !done;
+  const tiles = $("#ct-tiles");
+  tiles.innerHTML = "";
+  ct.tiles.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "ct-tile" + (t.v === ctP.target ? " hit" : "");
+    b.textContent = t.v;
+    b.setAttribute("aria-pressed", String(ct.selA === t.id));
+    b.addEventListener("click", () => ctTap(t.id));
+    tiles.appendChild(b);
+  });
+  document.querySelectorAll("#ct-ops button").forEach(b => b.setAttribute("aria-pressed", String(ct.op === b.dataset.op)));
+  $("#ct-undo").disabled = !ct.history.length;
+  $("#ct-reset").disabled = !ct.history.length;
+  const w = $("#ct-working");
+  w.innerHTML = "";
+  ct.working.forEach(s => { const li = document.createElement("li"); li.textContent = `${s[0]} ${s[1]} ${s[2]} = ${s[3]}`; w.appendChild(li); });
+  if (done) {
+    const strong = document.createElement("strong");
+    strong.textContent = ctRes.won
+      ? `Solved in ${ctRes.steps.length} ${ctRes.steps.length === 1 ? "step" : "steps"}. +${L.pts} points`
+      : "Here’s one way to do it.";
+    $("#ct-result-text").innerHTML = "";
+    $("#ct-result-text").appendChild(strong);
+    const list = $("#ct-solution");
+    list.innerHTML = "";
+    (ctRes.won ? ctRes.steps : ctP.solution).forEach(s => { const li = document.createElement("li"); li.textContent = `${s[0]} ${s[1]} ${s[2]} = ${s[3]}`; list.appendChild(li); });
+    $("#ct-share").hidden = !ctRes.won;
+  }
+}
+function ctTap(id) {
+  if (ctRes) return;
+  if (ct.selA === null || ct.op === null) {
+    ct.selA = ct.selA === id ? null : id;
+    $("#ct-msg").textContent = ct.selA === null ? "" : "Now pick + − × or ÷.";
+    renderCt(); return;
+  }
+  if (id === ct.selA) { ct.selA = null; ct.op = null; $("#ct-msg").textContent = ""; renderCt(); return; }
+  const a = ct.tiles.find(t => t.id === ct.selA), b = ct.tiles.find(t => t.id === id);
+  const v = OPS[ct.op](a.v, b.v);
+  if (v <= 0) { $("#ct-msg").textContent = "Keep every answer above zero."; ct.op = null; renderCt(); return; }
+  if (!Number.isInteger(v)) { $("#ct-msg").textContent = `${a.v} ÷ ${b.v} isn’t a whole number. Try something else.`; ct.op = null; renderCt(); return; }
+  ct.history.push({ tiles: ct.tiles.map(t => ({ ...t })), working: ct.working.slice() });
+  const pos = ct.tiles.indexOf(b);
+  const nt = { v, id: ct.nextId++ };
+  ct.tiles = ct.tiles.filter(t => t !== a && t !== b);
+  ct.tiles.splice(Math.min(pos, ct.tiles.length), 0, nt);
+  ct.working.push([a.v, ct.op, b.v, v]);
+  ct.selA = null; ct.op = null;
+  $("#ct-msg").textContent = "";
+  if (v === ctP.target) {
+    ctRes = { won: true, steps: ct.working.slice() };
+    store.set(ctKey, ctRes);
+    recordResult("countdown", true, CT_LEVELS[ctLvl].pts);
+  } else if (ct.tiles.length === 1) {
+    $("#ct-msg").textContent = `That makes ${v}, not ${ctP.target}. Undo or start again.`;
+  }
+  renderCt();
+}
+document.querySelectorAll("#ct-ops button").forEach(b => b.addEventListener("click", () => {
+  if (ctRes) return;
+  if (ct.selA === null) { $("#ct-msg").textContent = "Pick a number first."; return; }
+  ct.op = ct.op === b.dataset.op ? null : b.dataset.op;
+  $("#ct-msg").textContent = ct.op ? "Now pick the second number." : "";
+  renderCt();
+}));
+$("#ct-undo").addEventListener("click", () => {
+  const h = ct.history.pop(); if (!h) return;
+  ct.tiles = h.tiles; ct.working = h.working; ct.selA = null; ct.op = null; $("#ct-msg").textContent = ""; renderCt();
+});
+$("#ct-reset").addEventListener("click", () => {
+  if (!ct.history.length) return;
+  const h = ct.history[0]; ct.history = [];
+  ct.tiles = h.tiles; ct.working = h.working; ct.selA = null; ct.op = null; $("#ct-msg").textContent = ""; renderCt();
+});
+$("#ct-giveup").addEventListener("click", () => {
+  if (ctRes) return;
+  ctRes = { won: false, steps: [] };
+  store.set(ctKey, ctRes);
+  recordResult("countdown", false, 0);
+  renderCt();
+});
+document.querySelectorAll("[data-ct]").forEach(b => b.addEventListener("click", () => {
+  ctLvl = b.dataset.ct; store.set("hd-ct-lvl", ctLvl); loadCt();
+}));
+$("#ct-share").addEventListener("click", () => {
+  copyText(`Highfields Daily: Countdown #${DAY} (${CT_LEVELS[ctLvl].label})\nTarget ${ctP.target}: solved in ${ctRes.steps.length} steps ✅`, $("#ct-share-note"));
+});
+
+/* =========================================================
+   BIT FLIP (computing): binary, denary and hexadecimal.
+   ========================================================= */
+const BF_COUNT = 10;
+const BF_PLAN = {
+  ks3: ["b2d4", "d2b4", "b2d4", "b2d8", "d2b8", "b2d8", "d2b8", "b2d8", "d2b8", "b2d8"],
+  ks4: ["b2d8", "d2b8", "b2d8", "d2b8", "d2h", "h2d", "d2h", "h2d", "h2b", "h2b"]
+};
+let bfLvl = store.get("hd-bf-lvl", "ks3");
+if (!BF_PLAN[bfLvl]) bfLvl = "ks3";
+let bfKey, bf, bfAnswered = false, bfBits = [];
+const toBin = (v, w) => v.toString(2).padStart(w, "0");
+const toHex = v => v.toString(16).toUpperCase().padStart(2, "0");
+function bfNew() {
+  const r = rng(DAY * 47 + (bfLvl === "ks4" ? 19 : 3));
+  return { qs: BF_PLAN[bfLvl].map(t => {
+    const w = t.endsWith("4") ? 4 : 8;
+    const v = w === 4 ? 1 + Math.floor(r() * 15) : (t.startsWith("h") || t === "d2h" ? 16 : 2) + Math.floor(r() * (t.startsWith("h") || t === "d2h" ? 240 : 254));
+    return { t, v, w };
+  }), answers: [], done: false };
+}
+function bfWorking(q) {
+  const bits = toBin(q.v, q.w);
+  const parts = [];
+  bits.split("").forEach((b, i) => { if (b === "1") parts.push(2 ** (q.w - 1 - i)); });
+  const sum = `${bits} = ${parts.join(" + ")} = ${q.v}`;
+  const h = toHex(q.v);
+  const dig = c => /[A-F]/.test(c) ? `${c} (${parseInt(c, 16)})` : c;
+  if (q.t === "d2h") {
+    const lt = [...new Set([Math.floor(q.v / 16), q.v % 16])].filter(n => n > 9).map(n => `${n} is ${n.toString(16).toUpperCase()}`);
+    return `${q.v} = ${Math.floor(q.v / 16)} × 16 + ${q.v % 16}${lt.length ? ", and " + lt.join(", ") : ""}, so in hexadecimal it’s ${h}`;
+  }
+  if (q.t === "h2d") return `${h} = ${dig(h[0])} × 16 + ${dig(h[1])} = ${q.v}`;
+  if (q.t === "h2b") return `${h[0]} = ${toBin(parseInt(h[0], 16), 4)} and ${h[1]} = ${toBin(parseInt(h[1], 16), 4)}, so ${h} = ${bits}`;
+  return sum;
+}
+function bfExpected(q) {
+  if (q.t.startsWith("b2d") || q.t === "h2d") return String(q.v);
+  if (q.t === "d2h") return toHex(q.v);
+  return toBin(q.v, q.w);
+}
+function bfPrompt(q) {
+  switch (q.t.replace(/[48]$/, "")) {
+    case "b2d": return ["Convert this binary number to denary", toBin(q.v, q.w)];
+    case "d2b": return [`Flip the bits to make this denary number`, String(q.v)];
+    case "d2h": return ["Convert this denary number to hexadecimal", String(q.v)];
+    case "h2d": return ["Convert this hexadecimal number to denary", toHex(q.v)];
+    case "h2b": return ["Flip the bits to make this hexadecimal number", toHex(q.v)];
+  }
+}
+function loadBf() {
+  bfKey = `hd-bf-${DAY}-${bfLvl}`;
+  bf = store.get(bfKey, null) || bfNew();
+  if (bf.answers.length >= BF_COUNT) bf.done = true;
+  bfAnswered = false;
+  $("#bf-share-note").textContent = "";
+  bfResetInput();
+  renderBf();
+}
+function bfResetInput() {
+  const q = bf.qs[Math.min(bf.answers.length, BF_COUNT - 1)];
+  bfBits = Array(q.w).fill(0);
+  $("#bf-input").value = "";
+  $("#bf-feedback").textContent = "";
+}
+const bfPts = () => bf.answers.filter(a => a.ok).length * 6 * (bfLvl === "ks4" ? 2 : 1);
+function renderBf() {
+  document.querySelectorAll("[data-bf]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.bf === bfLvl)));
+  $("#bf-points-info").textContent = bfLvl === "ks4"
+    ? "GCSE: 8-bit binary and hexadecimal. Up to 120 points."
+    : "KS3: 4-bit and 8-bit binary. Up to 60 points.";
+  const prog = $("#bf-progress"); prog.innerHTML = "";
+  bf.qs.forEach((q, i) => {
+    const el = document.createElement("span"); const a = bf.answers[i];
+    el.className = a ? (a.ok ? "hit" : "miss") : (i === bf.answers.length && !bf.done ? "now" : "");
+    prog.appendChild(el);
+  });
+  $("#bf-play").hidden = bf.done; $("#bf-result").hidden = !bf.done;
+  if (bf.done) {
+    const score = bf.answers.filter(a => a.ok).length;
+    const strong = document.createElement("strong");
+    strong.textContent = `${score}/${BF_COUNT} correct. +${bfPts()} points`;
+    $("#bf-result-text").innerHTML = ""; $("#bf-result-text").appendChild(strong);
+    const rev = $("#bf-review"); rev.innerHTML = "";
+    bf.qs.forEach((q, i) => {
+      const li = document.createElement("li"); if (!bf.answers[i].ok) li.className = "miss";
+      const a = document.createElement("span"); a.textContent = `${bf.answers[i].ok ? "✓" : "✗"} ${bfWorking(q)}`;
+      li.appendChild(a); rev.appendChild(li);
+    });
+    return;
+  }
+  const idx = bfAnswered ? bf.answers.length - 1 : bf.answers.length;
+  const q = bf.qs[idx];
+  const [prompt, shown] = bfPrompt(q);
+  $("#bf-type").textContent = `${idx + 1} of ${BF_COUNT} · ${prompt}`;
+  $("#bf-shown").textContent = shown;
+  $("#bf-shown").className = "bf-shown" + (/^[01]+$/.test(shown) && q.t.startsWith("b2d") ? " bits" : "");
+  const bitMode = q.t.startsWith("d2b") || q.t === "h2b";
+  $("#bf-bits-wrap").hidden = !bitMode;
+  $("#bf-text-wrap").hidden = bitMode;
+  if (bitMode) {
+    const wrap = $("#bf-bits"); wrap.innerHTML = "";
+    wrap.style.gridTemplateColumns = `repeat(${q.w}, 1fr)`;
+    bfBits.forEach((bit, i) => {
+      const col = document.createElement("div"); col.className = "bf-col";
+      const pv = document.createElement("span"); pv.className = "bf-pv"; pv.textContent = 2 ** (q.w - 1 - i);
+      const b = document.createElement("button");
+      b.className = "bf-bit" + (bit ? " on" : "");
+      b.textContent = bit; b.disabled = bfAnswered;
+      b.setAttribute("aria-label", `Bit worth ${2 ** (q.w - 1 - i)}: ${bit}`);
+      b.addEventListener("click", () => { bfBits[i] = bfBits[i] ? 0 : 1; renderBf(); });
+      col.append(pv, b); wrap.appendChild(col);
+    });
+  } else {
+    $("#bf-input").disabled = bfAnswered;
+    $("#bf-input").placeholder = q.t === "d2h" ? "e.g. 3F" : "Type a number";
+  }
+  $("#bf-check").hidden = bfAnswered;
+  $("#bf-next").hidden = !bfAnswered;
+  $("#bf-next").textContent = bf.answers.length === BF_COUNT ? "See results" : "Next";
+}
+function bfCheck() {
+  if (bf.done || bfAnswered) return;
+  const q = bf.qs[bf.answers.length];
+  const bitMode = q.t.startsWith("d2b") || q.t === "h2b";
+  let given = bitMode ? bfBits.join("") : $("#bf-input").value.trim().toUpperCase().replace(/^0+(?=.)/, "");
+  if (!bitMode && !given) { $("#bf-feedback").textContent = "Type an answer first."; return; }
+  let expected = bfExpected(q);
+  if (q.t === "d2h") expected = expected.replace(/^0+(?=.)/, "");
+  const ok = given === expected;
+  bf.answers.push({ given, ok });
+  bfAnswered = true;
+  $("#bf-feedback").textContent = (ok ? "Correct! " : "Not quite. ") + bfWorking(q);
+  store.set(bfKey, bf);
+  renderBf();
+}
+$("#bf-check").addEventListener("click", bfCheck);
+$("#bf-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); bfAnswered ? $("#bf-next").click() : bfCheck(); } });
+$("#bf-next").addEventListener("click", () => {
+  bfAnswered = false;
+  if (bf.answers.length === BF_COUNT) {
+    bf.done = true; store.set(bfKey, bf);
+    recordResult("bitflip", true, bfPts());
+  } else bfResetInput();
+  renderBf();
+  if (!bf.done && !$("#bf-text-wrap").hidden) $("#bf-input").focus();
+});
+document.querySelectorAll("[data-bf]").forEach(b => b.addEventListener("click", () => {
+  bfLvl = b.dataset.bf; store.set("hd-bf-lvl", bfLvl); loadBf();
+}));
+$("#bf-share").addEventListener("click", () => {
+  const grid = bf.answers.map(a => a.ok ? "🟩" : "🟥").join("");
+  copyText(`Highfields Daily: Bit flip #${DAY} (${bfLvl === "ks4" ? "GCSE" : "KS3"})\n${bf.answers.filter(a => a.ok).length}/${BF_COUNT}\n${grid}`, $("#bf-share-note"));
+});
+
+/* =========================================================
+   NAME THAT TERM (music)
+   ========================================================= */
+const MU_COUNT = 10;
+/* Terms close enough that one could be argued for the other: never offered together. */
+const MU_CLASH = [["Ostinato", "Riff"], ["Ostinato", "Drone"], ["Imitation", "Canon"], ["Ground bass", "Pedal"], ["Pedal", "Drone"], ["Hook", "Riff"], ["Sequence", "Imitation"]];
+const muClash = (a, b) => MU_CLASH.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+let muLvl = store.get("hd-mu-lvl", "ks3");
+if (!MUSIC_TERMS[muLvl]) muLvl = "ks3";
+let muKey, mu, muAnswered = false;
+function muNew() {
+  const r = rng(DAY * 59 + (muLvl === "gcse" ? 31 : 11));
+  const list = MUSIC_TERMS[muLvl];
+  const picks = shuffle(list.map((x, i) => i), r).slice(0, MU_COUNT);
+  return { qs: picks.map(i => {
+    const others = [];
+    for (const j of shuffle(list.map((x, k) => k), r)) {
+      if (j === i || [i, ...others].some(k => muClash(list[k][0], list[j][0]))) continue;
+      others.push(j); if (others.length === 3) break;
+    }
+    return { i, opts: shuffle(others.concat([i]), r) };
+  }), answers: [], done: false };
+}
+function loadMu() {
+  muKey = `hd-mu-${DAY}-${muLvl}`;
+  mu = store.get(muKey, null) || muNew();
+  if (mu.answers.length >= MU_COUNT) mu.done = true;
+  muAnswered = false;
+  $("#mu-share-note").textContent = "";
+  renderMu();
+}
+const muScore = () => mu.answers.filter((a, i) => a === mu.qs[i].i).length;
+const muPts = () => muScore() * 6 * (muLvl === "gcse" ? 2 : 1);
+function renderMu() {
+  const list = MUSIC_TERMS[muLvl];
+  document.querySelectorAll("[data-mu]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mu === muLvl)));
+  $("#mu-points-info").textContent = muLvl === "gcse" ? "GCSE: up to 120 points." : "KS3: up to 60 points.";
+  const prog = $("#mu-progress"); prog.innerHTML = "";
+  mu.qs.forEach((q, i) => {
+    const el = document.createElement("span");
+    el.className = mu.answers[i] === undefined ? (i === mu.answers.length && !mu.done ? "now" : "") : (mu.answers[i] === q.i ? "hit" : "miss");
+    prog.appendChild(el);
+  });
+  $("#mu-play").hidden = mu.done; $("#mu-result").hidden = !mu.done;
+  if (mu.done) {
+    const strong = document.createElement("strong");
+    strong.textContent = `${muScore()}/${MU_COUNT}. +${muPts()} points`;
+    $("#mu-result-text").innerHTML = ""; $("#mu-result-text").appendChild(strong);
+    const rev = $("#mu-review"); rev.innerHTML = "";
+    mu.qs.forEach((q, i) => {
+      const ok = mu.answers[i] === q.i;
+      const li = document.createElement("li"); if (!ok) li.className = "miss";
+      const t = document.createElement("span"); t.textContent = `${ok ? "✓" : "✗"} ${list[q.i][0]}`;
+      const d = document.createElement("span"); d.className = "en"; d.textContent = list[q.i][1];
+      li.append(t, d); rev.appendChild(li);
+    });
+    return;
+  }
+  const idx = muAnswered ? mu.answers.length - 1 : mu.answers.length;
+  const q = mu.qs[idx];
+  $("#mu-type").textContent = `${idx + 1} of ${MU_COUNT} · Which term means…`;
+  $("#mu-def").textContent = list[q.i][1];
+  const box = $("#mu-options"); box.innerHTML = "";
+  q.opts.forEach(o => {
+    const b = document.createElement("button"); b.textContent = list[o][0]; b.disabled = muAnswered;
+    if (muAnswered) { if (o === q.i) b.classList.add("right"); else if (o === mu.answers[idx]) b.classList.add("wrong"); }
+    b.addEventListener("click", () => muAnswer(o));
+    box.appendChild(b);
+  });
+  $("#mu-next").hidden = !muAnswered;
+  $("#mu-next").textContent = mu.answers.length === MU_COUNT ? "See results" : "Next";
+  if (!muAnswered) $("#mu-feedback").textContent = "";
+}
+function muAnswer(o) {
+  if (mu.done || muAnswered) return;
+  const q = mu.qs[mu.answers.length];
+  mu.answers.push(o); muAnswered = true;
+  $("#mu-feedback").textContent = o === q.i ? "Correct!" : `Not quite: it’s ${MUSIC_TERMS[muLvl][q.i][0]}.`;
+  store.set(muKey, mu);
+  renderMu();
+}
+$("#mu-next").addEventListener("click", () => {
+  muAnswered = false;
+  if (mu.answers.length === MU_COUNT) { mu.done = true; store.set(muKey, mu); recordResult("music", true, muPts()); }
+  renderMu();
+});
+document.querySelectorAll("[data-mu]").forEach(b => b.addEventListener("click", () => {
+  muLvl = b.dataset.mu; store.set("hd-mu-lvl", muLvl); loadMu();
+}));
+$("#mu-share").addEventListener("click", () => {
+  const grid = mu.answers.map((a, i) => a === mu.qs[i].i ? "🟩" : "🟥").join("");
+  copyText(`Highfields Daily: Name that term #${DAY} (${muLvl === "gcse" ? "GCSE" : "KS3"})\n${muScore()}/${MU_COUNT}\n${grid}`, $("#mu-share-note"));
+});
+
+/* =========================================================
    TABS AND START-UP
    ========================================================= */
-const TABS = ["tl", "dc", "cn", "dp"];
+const TABS = ["tl", "dc", "cn", "dp", "ct", "bf", "mu"];
 function showTab(which) {
   if (!TABS.includes(which)) which = "tl";
   TABS.forEach(t => {
@@ -1682,8 +2368,13 @@ function showTab(which) {
     $("#panel-" + t).hidden = t !== which;
   });
   store.set("hd-tab", which);
+  const bar = $(".tabs"), tab = $("#tab-" + which);
+  bar.scrollLeft = tab.offsetLeft - bar.offsetLeft - (bar.clientWidth - tab.clientWidth) / 2;
+  tabEdge();
 }
-const HASH = { tl: "timeline", dc: "dictee", cn: "connections", dp: "dicteeplus" };
+function tabEdge() { const bar = $(".tabs"); bar.classList.toggle("at-end", bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 4); }
+$(".tabs").addEventListener("scroll", tabEdge);
+const HASH = { tl: "timeline", dc: "dictee", cn: "connections", dp: "dicteeplus", ct: "countdown", bf: "bitflip", mu: "music" };
 TABS.forEach(t => $("#tab-" + t).addEventListener("click", () => { location.hash = HASH[t]; }));
 
 /* Home screen and simple links: #timeline, #dictee, #connections */
@@ -1697,6 +2388,10 @@ function homeStatus() {
   $("#status-cn").textContent = cnDone ? `${cnDone} of 2 played today` : "Not played today";
   const dpDone = ["dp", "sp", "mc"].flatMap(g => ["F", "H"].map(t => (store.get(`hd-${g}-${DAY}-${t}`, {}) || {}).done)).filter(Boolean).length;
   $("#status-dp").textContent = dpDone ? `${dpDone} of 6 played today` : "Not played today";
+  [["ct", ["ks3", "ks4"]], ["bf", ["ks3", "ks4"]], ["mu", ["ks3", "gcse"]]].forEach(([g, lv]) => {
+    const n = lv.filter(l => (store.get(`hd-${g}-${DAY}-${l}`, {}) || {}).done || (g === "ct" && store.get(`hd-ct-${DAY}-${l}`, null))).length;
+    $("#status-" + g).textContent = n ? `${n} of 2 played today` : "Not played today";
+  });
 }
 function route() {
   const t = Object.keys(HASH).find(k => "#" + HASH[k] === location.hash);
@@ -1708,10 +2403,13 @@ function route() {
   window.scrollTo(0, 0);
 }
 document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { location.hash = HASH[b.dataset.open]; }));
-$("#back-home").addEventListener("click", () => {
+function goHome(e) {
+  if (e) e.preventDefault();
   history.pushState(null, "", location.pathname + location.search);
   route();
-});
+}
+$("#back-home").addEventListener("click", () => goHome());
+$("#home-link").addEventListener("click", goHome);
 window.addEventListener("hashchange", route);
 
 $("#day-stamp").textContent = "Day " + DAY;
@@ -1727,6 +2425,9 @@ loadDp();
 loadSp();
 loadMc();
 showDpGame();
+loadCt();
+loadBf();
+loadMu();
 renderStats();
 route();
 </script>
